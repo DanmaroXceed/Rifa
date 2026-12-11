@@ -464,7 +464,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (e.participantes_disponibles === 0) {
             inicioEstado.innerHTML = alerta(
                 'No quedan participantes',
-                `Todos ya ganaron y aún hay ${formatoNumero.format(e.premios_disponibles)} premios. Agrega participantes en "Administrar datos".`
+                `Todos ya ganaron (en esta rifa o en una anterior) y aún hay ${formatoNumero.format(e.premios_disponibles)} premios. Revisa las listas en "Administrar datos".`
             );
             mostrarAccion('admin');
             return;
@@ -474,7 +474,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const enCurso = e.premios_entregados > 0;
         let html = '<div class="inicio-indicadores">'
             + indicador('bi-gift', enCurso ? e.premios_disponibles : e.premios_total, enCurso ? 'premios por entregar' : 'premios')
-            + indicador('bi-people', enCurso ? e.participantes_disponibles : e.participantes_total, enCurso ? 'participando' : 'participantes')
+            // Ya descuenta a quienes ganaron en rifas anteriores
+            + indicador('bi-people', e.participantes_disponibles, enCurso ? 'participando' : 'participantes')
             + '</div>';
 
         if (enCurso) {

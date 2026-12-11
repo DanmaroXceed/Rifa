@@ -1,14 +1,19 @@
 @extends('app')
 
 @section('contenido')
-    <link href="{{ asset('css/menu.css?v=' . time()) }}" rel="stylesheet">
+    <link href="{{ asset('css/menu.css') }}?v={{ filemtime(public_path('css/menu.css')) }}" rel="stylesheet">
     @include('components.fondo')
 
-    <div id="password-modal-overlay" class="password-modal-overlay">
+    @php
+        $fmt = fn ($n) => number_format($n);
+    @endphp
+
+    <div id="password-modal-overlay" class="password-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
         <div class="password-modal">
-            <h2>Confirmar Acción</h2>
+            <h2 id="modal-titulo">Confirmar acción</h2>
             <p id="modal-text-description"></p>
-            <input type="password" id="password-input" placeholder="Contraseña...">
+            <p id="modal-advertencia" class="modal-advertencia"></p>
+            <input type="password" id="password-input" placeholder="Contraseña..." autocomplete="off">
             <div id="password-error">Contraseña incorrecta.</div>
             <div class="password-modal-buttons">
                 <button id="confirm-reset-button">Confirmar</button>
@@ -18,41 +23,113 @@
     </div>
 
     <div class="menu-container admin-main">
-        <h1 class="menu-title">Administrar Datos</h1>
+        <h1 class="menu-title admin-titulo">Administrar Datos</h1>
 
-        <div class="admin-forms">
-            @component('components.form-upload', [
-                'id' => 'empleados_csv',
-                'route' => 'admin.upload.empleados',
-                'label' => 'Cargar Empleados',
-                'lista' => 'empleados',
-            ])
-            @endcomponent
+        <div class="admin-datos">
+            {{-- Empleados --}}
+            <section class="dato" aria-labelledby="dato-empleados">
+                <div class="dato-info">
+                    <i class="bi bi-people-fill dato-icono" aria-hidden="true"></i>
+                    <div>
+                        <h2 class="dato-titulo" id="dato-empleados">Empleados</h2>
+                        <p class="dato-conteo"><strong data-conteo="empleados">{{ $fmt($resumen['empleados']) }}</strong> cargados</p>
+                        <p class="dato-formato">CSV: numero_emp, nombre, area, direccion</p>
+                    </div>
+                </div>
+                <div class="dato-acciones">
+                    <label class="admin-btn admin-btn-cargar">
+                        <input type="file" accept=".csv" class="file-input" data-carga="empleados">
+                        <i class="bi bi-upload" aria-hidden="true"></i> Cargar CSV
+                    </label>
+                    <button type="button" class="admin-btn ver-lista-button" data-lista="empleados" aria-expanded="false">
+                        <i class="bi bi-card-list" aria-hidden="true"></i> Ver lista
+                    </button>
+                    <button type="button" class="admin-btn admin-btn-peligro" data-accion="vaciar-empleados" data-requiere="empleados">
+                        <i class="bi bi-trash3" aria-hidden="true"></i> Vaciar
+                    </button>
+                </div>
+            </section>
 
-            @component('components.form-upload', [
-                'id' => 'prizes_csv',
-                'route' => 'admin.upload.premios',
-                'label' => 'Cargar Premios',
-                'lista' => 'premios',
-            ])
-            @endcomponent
+            {{-- Premios --}}
+            <section class="dato" aria-labelledby="dato-premios">
+                <div class="dato-info">
+                    <i class="bi bi-gift-fill dato-icono" aria-hidden="true"></i>
+                    <div>
+                        <h2 class="dato-titulo" id="dato-premios">Premios</h2>
+                        <p class="dato-conteo"><strong data-conteo="premios">{{ $fmt($resumen['premios']) }}</strong> cargados</p>
+                        <p class="dato-formato">CSV: numero_premio, premio, pm, pdi</p>
+                    </div>
+                </div>
+                <div class="dato-acciones">
+                    <label class="admin-btn admin-btn-cargar">
+                        <input type="file" accept=".csv" class="file-input" data-carga="premios">
+                        <i class="bi bi-upload" aria-hidden="true"></i> Cargar CSV
+                    </label>
+                    <button type="button" class="admin-btn ver-lista-button" data-lista="premios" aria-expanded="false">
+                        <i class="bi bi-card-list" aria-hidden="true"></i> Ver lista
+                    </button>
+                    <button type="button" class="admin-btn admin-btn-peligro" data-accion="vaciar-premios" data-requiere="premios">
+                        <i class="bi bi-trash3" aria-hidden="true"></i> Vaciar
+                    </button>
+                </div>
+            </section>
 
-            <form action="{{ route('admin.reset') }}" method="POST" class="upload-form" id="reset-sistema-form">
-                @csrf
-                <button type="submit" class="menu-button critical">
-                    Reiniciar Sistema
-                </button>
-            </form>
+            {{-- Ganadores de años anteriores: no participan --}}
+            <section class="dato" aria-labelledby="dato-anteriores">
+                <div class="dato-info">
+                    <i class="bi bi-person-x-fill dato-icono" aria-hidden="true"></i>
+                    <div>
+                        <h2 class="dato-titulo" id="dato-anteriores">Ganadores anteriores</h2>
+                        <p class="dato-conteo"><strong data-conteo="anteriores">{{ $fmt($resumen['anteriores']) }}</strong> cargados · no participan en la rifa</p>
+                        <p class="dato-formato">CSV: numero_emp, nombre (puede ser el CSV de ganadores de otro año)</p>
+                    </div>
+                </div>
+                <div class="dato-acciones">
+                    <label class="admin-btn admin-btn-cargar">
+                        <input type="file" accept=".csv" class="file-input" data-carga="anteriores">
+                        <i class="bi bi-upload" aria-hidden="true"></i> Cargar CSV
+                    </label>
+                    <button type="button" class="admin-btn ver-lista-button" data-lista="anteriores" aria-expanded="false">
+                        <i class="bi bi-card-list" aria-hidden="true"></i> Ver lista
+                    </button>
+                    <button type="button" class="admin-btn admin-btn-peligro" data-accion="vaciar-anteriores" data-requiere="anteriores">
+                        <i class="bi bi-trash3" aria-hidden="true"></i> Vaciar
+                    </button>
+                </div>
+            </section>
 
-            <form action="{{ route('admin.reset.ganadores') }}" method="POST" class="upload-form" id="reset-ganadores-form">
-                @csrf
-                <button type="submit" class="menu-button warning">
-                    Reiniciar Ganadores
-                </button>
-            </form>
+            {{-- Ganadores de la rifa actual --}}
+            <section class="dato dato-destacado" aria-labelledby="dato-ganadores">
+                <div class="dato-info">
+                    <i class="bi bi-trophy-fill dato-icono" aria-hidden="true"></i>
+                    <div>
+                        <h2 class="dato-titulo" id="dato-ganadores">Ganadores de esta rifa</h2>
+                        <p class="dato-conteo"><strong data-conteo="ganadores">{{ $fmt($resumen['ganadores']) }}</strong> registrados</p>
+                        <p class="dato-formato">El CSV descargado sirve como "Ganadores anteriores" el próximo año</p>
+                    </div>
+                </div>
+                <div class="dato-acciones">
+                    <button type="button" class="admin-btn ver-lista-button" data-lista="ganadores" aria-expanded="false">
+                        <i class="bi bi-card-list" aria-hidden="true"></i> Ver lista
+                    </button>
+                    <a href="{{ route('admin.ganadores.descargar') }}" class="admin-btn" data-requiere="ganadores" download>
+                        <i class="bi bi-download" aria-hidden="true"></i> Descargar CSV
+                    </a>
+                    <button type="button" class="admin-btn admin-btn-peligro" data-accion="reiniciar-ganadores" data-requiere="ganadores">
+                        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reiniciar
+                    </button>
+                </div>
+            </section>
         </div>
-        <br>
-        <a href="{{ route('menu') }}" class="menu-button">Volver al Menú</a>
+
+        <div class="admin-pie">
+            <a href="{{ route('menu') }}" class="admin-btn admin-btn-grande">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al menú
+            </a>
+            <button type="button" class="admin-btn admin-btn-grande admin-btn-peligro" data-accion="reiniciar-sistema">
+                <i class="bi bi-exclamation-octagon" aria-hidden="true"></i> Reiniciar todo el sistema
+            </button>
+        </div>
     </div>
 
     {{-- Fuera de .admin-main: su transform rompería el position: fixed --}}
@@ -74,17 +151,9 @@
     </aside>
 
     <script>
-        document.querySelectorAll('.file-input').forEach(input => {
-            input.addEventListener('change', function() {
-                const fileName = this.files[0] ? this.files[0].name : 'Sin archivo seleccionado.';
-                const label = this.nextElementSibling;
-                const formGroupFile = this.closest('.form-group-file');
-                const submitButton = formGroupFile.querySelector('.upload-button');
-
-                label.querySelector('span').textContent = fileName;
-                submitButton.style.display = this.files[0] ? 'block' : 'none';
-            });
-        });
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+        const formatoNumero = new Intl.NumberFormat('es-MX');
+        let conteos = @json($resumen);
 
         // --- Panel lateral para verificar listas ---
         const listaPanel = document.getElementById('lista-panel');
@@ -92,6 +161,7 @@
         const listaResumen = document.getElementById('lista-panel-resumen');
         let listaActual = null;
         let tablaLista = null;
+        const escapar = t => $('<div>').text(t ?? '').html();
 
         const listas = {
             empleados: {
@@ -102,12 +172,15 @@
                     { title: 'Nombre', data: 'nombre' },
                     { title: 'Área', data: 'area' },
                     { title: 'Dirección', data: 'direccion' },
-                    { title: 'Estado', data: 'ganador',
-                      render: (g, type) => type === 'display'
-                          ? (g ? '<span class="badge bg-warning text-dark">Ganador</span>' : '<span class="badge bg-secondary">Participa</span>')
-                          : (g ? 'Ganador' : 'Participa') },
+                    { title: 'Estado', data: null,
+                      render: (e, type) => {
+                          const [texto, clase] = e.ganador ? ['Ganador', 'bg-warning text-dark']
+                              : e.restringido ? ['Ganó antes', 'bg-danger']
+                              : ['Participa', 'bg-secondary'];
+                          return type === 'display' ? `<span class="badge ${clase}">${texto}</span>` : texto;
+                      } },
                 ],
-                resumen: d => `${d.length} empleados · ${d.filter(e => e.ganador).length} ganadores`,
+                resumen: d => `${d.length} empleados · ${d.filter(e => e.ganador).length} ganadores · ${d.filter(e => e.restringido).length} no participan (ganaron antes)`,
             },
             premios: {
                 titulo: 'Lista de Premios',
@@ -117,10 +190,41 @@
                     { title: 'Premio', data: 'premio' },
                     { title: 'Ganador', data: 'ganador',
                       render: (g, type) => type === 'display'
-                          ? (g ? `<span class="text-warning">${$('<div>').text(g).html()}</span>` : '<span class="badge bg-success">Disponible</span>')
+                          ? (g ? `<span class="text-warning">${escapar(g)}</span>` : '<span class="badge bg-success">Disponible</span>')
                           : (g || 'Disponible') },
                 ],
                 resumen: d => `${d.length} premios · ${d.filter(p => !p.ganador).length} disponibles`,
+            },
+            anteriores: {
+                titulo: 'Ganadores Anteriores',
+                url: "{{ route('admin.lista.anteriores') }}",
+                columnas: [
+                    { title: 'No. Emp.', data: 'numero_emp' },
+                    { title: 'Nombre', data: 'nombre' },
+                    { title: 'Estado', data: 'en_empleados',
+                      render: (si, type) => type === 'display'
+                          ? (si ? '<span class="badge bg-danger">Excluido de la rifa</span>' : '<span class="badge bg-secondary">No está en la lista actual</span>')
+                          : (si ? 'Excluido de la rifa' : 'No está en la lista actual') },
+                ],
+                resumen: d => `${d.length} ganadores anteriores · ${d.filter(g => g.en_empleados).length} excluidos de la rifa`,
+            },
+            ganadores: {
+                titulo: 'Ganadores de esta rifa',
+                url: "{{ route('admin.lista.ganadores') }}",
+                columnas: [
+                    { title: '#', data: 'orden', type: 'num' },
+                    { title: 'No. Emp.', data: 'numero_emp' },
+                    { title: 'Nombre', data: 'nombre' },
+                    { title: 'Área', data: 'area' },
+                    { title: 'Premio', data: null,
+                      render: (g, type) => type === 'display'
+                          ? (g.n_premio === 'EXTRA'
+                              ? `<span class="badge bg-info text-dark">Especial</span> ${escapar(g.premio)}`
+                              : `<span class="text-warning">${escapar(g.n_premio)}</span> · ${escapar(g.premio)}`)
+                          : `${g.n_premio} ${g.premio}` },
+                    { title: 'Hora', data: 'hora' },
+                ],
+                resumen: d => d.length ? `${d.length} ganadores · ${d.filter(g => g.n_premio === 'EXTRA').length} de sorteo especial` : 'Aún no hay ganadores',
             },
         };
 
@@ -217,78 +321,149 @@
         });
 
         document.getElementById('lista-panel-cerrar').addEventListener('click', cerrarLista);
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape' && listaActual && passwordModalOverlay.style.display !== 'flex') cerrarLista();
+
+        // --- Conteos de cada tarjeta ---
+        function pintarConteos() {
+            document.querySelectorAll('[data-conteo]').forEach(el => {
+                el.textContent = formatoNumero.format(conteos[el.dataset.conteo] ?? 0);
+            });
+            // Sin registros no hay nada que vaciar ni descargar
+            document.querySelectorAll('[data-requiere]').forEach(el => {
+                const vacio = !conteos[el.dataset.requiere];
+                el.classList.toggle('deshabilitado', vacio);
+                el.setAttribute('aria-disabled', vacio);
+                if (el.tagName === 'BUTTON') el.disabled = vacio;
+                el.title = vacio ? 'La lista está vacía' : '';
+            });
+        }
+
+        async function actualizarConteos() {
+            try {
+                const res = await fetch("{{ route('admin.resumen') }}", { headers: { 'Accept': 'application/json' } });
+                if (res.ok) {
+                    conteos = await res.json();
+                    pintarConteos();
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        pintarConteos();
+
+        document.querySelector('a[data-requiere="ganadores"]').addEventListener('click', e => {
+            if (!conteos.ganadores) e.preventDefault();
         });
 
-        // --- Unified Form and Modal Logic ---
-        let formToSubmit = null;
+        // --- Acciones que piden contraseña ---
+        const n = clave => formatoNumero.format(conteos[clave] ?? 0);
+        const nombreCarga = {
+            empleados: { campo: 'empleados_csv', url: "{{ route('admin.upload.empleados') }}", nombre: 'empleados' },
+            premios: { campo: 'prizes_csv', url: "{{ route('admin.upload.premios') }}", nombre: 'premios' },
+            anteriores: { campo: 'ganadores_anteriores_csv', url: "{{ route('admin.upload.anteriores') }}", nombre: 'ganadores anteriores' },
+        };
+
+        const acciones = {
+            'vaciar-empleados': () => ({
+                titulo: 'Vaciar empleados',
+                texto: `Se eliminarán los ${n('empleados')} empleados cargados.`,
+                advertencia: conteos.ganadores ? `Los ${n('ganadores')} ganadores ya registrados se conservan.` : '',
+                url: "{{ route('admin.vaciar', 'empleados') }}",
+                accion: 'vaciar la lista de empleados',
+                boton: 'Vaciar',
+            }),
+            'vaciar-premios': () => ({
+                titulo: 'Vaciar premios',
+                texto: `Se eliminarán los ${n('premios')} premios cargados.`,
+                advertencia: conteos.ganadores ? `Los ${n('ganadores')} ganadores ya registrados se conservan.` : '',
+                url: "{{ route('admin.vaciar', 'premios') }}",
+                accion: 'vaciar la lista de premios',
+                boton: 'Vaciar',
+            }),
+            'vaciar-anteriores': () => ({
+                titulo: 'Vaciar ganadores anteriores',
+                texto: `Se eliminarán los ${n('anteriores')} ganadores anteriores.`,
+                advertencia: 'Esas personas volverán a participar en la rifa.',
+                url: "{{ route('admin.vaciar', 'anteriores') }}",
+                accion: 'vaciar la lista de ganadores anteriores',
+                boton: 'Vaciar',
+            }),
+            'reiniciar-ganadores': () => ({
+                titulo: 'Reiniciar ganadores',
+                texto: `Se borrarán los ${n('ganadores')} ganadores de esta rifa y todos los premios volverán a estar disponibles.`,
+                advertencia: 'Si los necesitas, primero usa "Descargar CSV".',
+                url: "{{ route('admin.reset.ganadores') }}",
+                accion: 'reiniciar los ganadores',
+                boton: 'Reiniciar',
+            }),
+            'reiniciar-sistema': () => ({
+                titulo: 'Reiniciar todo el sistema',
+                texto: 'Se borrarán TODOS los datos: empleados, premios, ganadores anteriores y ganadores de esta rifa.',
+                advertencia: 'Esta acción no se puede deshacer.',
+                url: "{{ route('admin.reset') }}",
+                accion: 'reiniciar el sistema',
+                boton: 'Borrar todo',
+            }),
+        };
+
+        document.querySelectorAll('[data-accion]').forEach(boton => {
+            boton.addEventListener('click', () => {
+                if (boton.disabled) return;
+                abrirConfirmacion(acciones[boton.dataset.accion]());
+            });
+        });
+
+        // Elegir un archivo abre directamente la confirmación de carga
+        document.querySelectorAll('.file-input[data-carga]').forEach(input => {
+            input.addEventListener('change', () => {
+                const archivo = input.files[0];
+                if (!archivo) return;
+                const cfg = nombreCarga[input.dataset.carga];
+                const limpiar = () => { input.value = ''; };
+
+                if (!/\.csv$/i.test(archivo.name)) {
+                    mostrarAviso(`El archivo de ${cfg.nombre} debe ser un CSV (.csv).`, false, [`Archivo elegido: ${archivo.name}`]);
+                    return limpiar();
+                }
+                if (archivo.size === 0) {
+                    mostrarAviso(`El archivo de ${cfg.nombre} está vacío.`, false, [`Archivo elegido: ${archivo.name}`]);
+                    return limpiar();
+                }
+
+                const actuales = conteos[input.dataset.carga];
+                const datos = new FormData();
+                datos.append(cfg.campo, archivo);
+                abrirConfirmacion({
+                    titulo: `Cargar ${cfg.nombre}`,
+                    texto: `Archivo: ${archivo.name}`,
+                    advertencia: actuales ? `Reemplazará los ${formatoNumero.format(actuales)} registros actuales.` : '',
+                    url: cfg.url,
+                    datos,
+                    accion: `cargar los ${cfg.nombre}`,
+                    boton: 'Cargar',
+                    segura: true,
+                    alCerrar: limpiar,
+                });
+            });
+        });
+
+        // --- Modal de confirmación con contraseña ---
         const passwordModalOverlay = document.getElementById('password-modal-overlay');
+        const modalTitulo = document.getElementById('modal-titulo');
         const modalTextDescription = document.getElementById('modal-text-description');
+        const modalAdvertencia = document.getElementById('modal-advertencia');
         const confirmResetButton = document.getElementById('confirm-reset-button');
         const cancelResetButton = document.getElementById('cancel-reset-button');
         const passwordInput = document.getElementById('password-input');
         const passwordError = document.getElementById('password-error');
+        let pendiente = null;
 
-        // Single event listener for all upload forms
-        document.querySelectorAll('.upload-form').forEach(form => {
-            form.addEventListener('submit', function(event) {
-                event.preventDefault();
-                const formId = this.id;
-
-                if (formId === 'reset-ganadores-form') {
-                    formToSubmit = this;
-                    modalTextDescription.textContent = 'Por favor, ingresa la contraseña para reiniciar los ganadores.';
-                    openModal();
-                } else if (formId === 'reset-sistema-form') {
-                    formToSubmit = this;
-                    modalTextDescription.textContent = 'Esta acción eliminará todos los datos. Ingresa la contraseña para reiniciar el sistema.';
-                    openModal();
-                } else {
-                    const archivo = this.querySelector('.file-input')?.files[0];
-                    const tipo = this.querySelector('[name="prizes_csv"]') ? 'premios' : 'empleados';
-                    if (!archivo) {
-                        mostrarAviso(`Selecciona un archivo CSV de ${tipo}.`, false);
-                        return;
-                    }
-                    if (!/\.csv$/i.test(archivo.name)) {
-                        mostrarAviso(`El archivo de ${tipo} debe ser un CSV (.csv).`, false, [`Archivo elegido: ${archivo.name}`]);
-                        return;
-                    }
-                    if (archivo.size === 0) {
-                        mostrarAviso(`El archivo de ${tipo} está vacío.`, false, [`Archivo elegido: ${archivo.name}`]);
-                        return;
-                    }
-                    formToSubmit = this;
-                    modalTextDescription.textContent = 'Esta acción reemplazará los datos actuales. Ingresa la contraseña para cargar el archivo.';
-                    openModal();
-                }
-            });
-        });
-
-        // --- Modal Control Functions ---
-        cancelResetButton.addEventListener('click', () => {
-            closeModal();
-        });
-
-        passwordModalOverlay.addEventListener('click', (event) => {
-            if (event.target === passwordModalOverlay) {
-                closeModal();
-            }
-        });
-
-        // La contraseña se valida en el servidor (ADMIN_PASSWORD en .env)
-        confirmResetButton.addEventListener('click', () => {
-            if (formToSubmit) {
-                submitForm(formToSubmit, passwordInput.value);
-            }
-        });
-
-        passwordInput.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') confirmResetButton.click();
-        });
-
-        function openModal() {
+        function abrirConfirmacion(cfg) {
+            pendiente = cfg;
+            modalTitulo.textContent = cfg.titulo;
+            modalTextDescription.textContent = cfg.texto;
+            modalAdvertencia.textContent = cfg.advertencia || '';
+            modalAdvertencia.style.display = cfg.advertencia ? 'block' : 'none';
+            confirmResetButton.textContent = cfg.boton || 'Confirmar';
+            confirmResetButton.classList.toggle('seguro', !!cfg.segura);
             passwordModalOverlay.style.display = 'flex';
             passwordInput.focus();
         }
@@ -297,8 +472,26 @@
             passwordModalOverlay.style.display = 'none';
             passwordError.style.display = 'none';
             passwordInput.value = '';
-            formToSubmit = null;
+            pendiente?.alCerrar?.();
+            pendiente = null;
         }
+
+        cancelResetButton.addEventListener('click', closeModal);
+        passwordModalOverlay.addEventListener('click', e => {
+            if (e.target === passwordModalOverlay) closeModal();
+        });
+        // La contraseña se valida en el servidor (ADMIN_PASSWORD en .env)
+        confirmResetButton.addEventListener('click', () => {
+            if (pendiente) ejecutar(pendiente, passwordInput.value);
+        });
+        passwordInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') confirmResetButton.click();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            if (passwordModalOverlay.style.display === 'flex') closeModal();
+            else if (listaActual) cerrarLista();
+        });
 
         // Aviso flotante en la parte superior. Éxito: 5 s. Error: 12 s (o clic para cerrar).
         function mostrarAviso(texto, exito, detalles = []) {
@@ -382,35 +575,24 @@
             detalles: ['Verifica la red y que la aplicación esté en línea.'],
         });
 
-        function accionDeFormulario(formElement) {
-            switch (formElement.id) {
-                case 'reset-sistema-form': return 'reiniciar el sistema';
-                case 'reset-ganadores-form': return 'reiniciar los ganadores';
-            }
-            return formElement.querySelector('[name="prizes_csv"]') ? 'cargar los premios' : 'cargar los empleados';
-        }
-
-        async function submitForm(formElement, password) {
-            const accion = accionDeFormulario(formElement);
-            const formData = new FormData(formElement);
+        async function ejecutar(cfg, password) {
+            const formData = new FormData();
+            if (cfg.datos) cfg.datos.forEach((valor, clave) => formData.append(clave, valor));
             formData.append('admin_password', password);
             confirmResetButton.disabled = true;
 
             try {
                 let response;
                 try {
-                    response = await fetch(formElement.action, {
+                    response = await fetch(cfg.url, {
                         method: 'POST',
                         body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content,
-                            'Accept': 'application/json',
-                        },
+                        headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
                     });
                 } catch (e) {
                     console.error(e);
                     closeModal();
-                    const err = errorDeConexion(accion);
+                    const err = errorDeConexion(cfg.accion);
                     mostrarAviso(err.titulo, false, err.detalles);
                     return;
                 }
@@ -420,7 +602,7 @@
                     passwordError.style.display = 'block';
                     passwordInput.value = '';
                     passwordInput.focus();
-                    const err = await describirError(response, accion);
+                    const err = await describirError(response, cfg.accion);
                     mostrarAviso(err.titulo, false, err.detalles);
                     return;
                 }
@@ -428,7 +610,7 @@
                 closeModal();
 
                 if (!response.ok) {
-                    const err = await describirError(response, accion);
+                    const err = await describirError(response, cfg.accion);
                     mostrarAviso(err.titulo, false, err.detalles);
                     return;
                 }
@@ -436,20 +618,15 @@
                 let data = null;
                 try { data = await response.json(); } catch (e) { /* respuesta inesperada */ }
                 if (!data) {
-                    mostrarAviso(`Respuesta inesperada del servidor al ${accion}.`, false, ['La acción pudo haberse completado; verifica las listas.']);
+                    mostrarAviso(`Respuesta inesperada del servidor al ${cfg.accion}.`, false, ['La acción pudo haberse completado; verifica las listas.']);
                     return;
                 }
 
-                mostrarAviso(data.status || (data.success ? 'Acción completada.' : `No se pudo ${accion}.`), !!data.success, data.detalles || []);
+                mostrarAviso(data.status || (data.success ? 'Acción completada.' : `No se pudo ${cfg.accion}.`), !!data.success, data.detalles || []);
 
                 if (data.success) {
-                    // Limpiar el archivo elegido tras una carga correcta
-                    const input = formElement.querySelector('.file-input');
-                    if (input) {
-                        input.value = '';
-                        input.dispatchEvent(new Event('change'));
-                    }
-                    // Si la lista abierta es la que se acaba de cargar o reiniciar, refrescarla
+                    await actualizarConteos();
+                    // La lista abierta puede haber cambiado: refrescarla
                     if (listaActual) abrirLista(listaActual);
                 }
             } finally {
@@ -510,6 +687,26 @@
         #confirm-reset-button {
             background-color: #e74c3c;
             color: white;
+            font-weight: 700;
+        }
+
+        #confirm-reset-button.seguro {
+            background-color: #f1cf5f;
+            color: #1b1504;
+        }
+
+        #confirm-reset-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .modal-advertencia {
+            color: #f1cf5f;
+            font-weight: 600;
+        }
+
+        .password-modal p {
+            overflow-wrap: anywhere;
         }
 
         #cancel-reset-button {

@@ -341,14 +341,14 @@ body.inicio-activo .btn-flotante-ganadores {
 }
 
 /* --- Admin: botón para ver listas --- */
-.ver-lista-button {
+.form-group-file .ver-lista-button {
     width: 80px;
     padding: 15px 10px;
     margin: 0;
     font-size: 1.5rem;
 }
 
-.ver-lista-button.activo {
+.form-group-file .ver-lista-button.activo {
     background-color: white;
     color: black;
     box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
@@ -478,6 +478,8 @@ body.panel-abierto .lista-panel {
     min-height: 0;
     overflow-y: auto;
     margin-top: 0 !important;
+    align-items: flex-start;    /* con pocas filas, la tabla queda arriba */
+    align-content: flex-start;
     border-top: 1px solid rgba(255, 255, 255, 0.15);
     border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     scrollbar-width: thin;
@@ -640,7 +642,7 @@ body.panel-abierto .lista-panel {
     }
 
     .upload-button,
-    .ver-lista-button {
+    .form-group-file .ver-lista-button {
         flex: 0 0 64px;
         width: 64px;
         padding: 12px 8px;
@@ -818,5 +820,286 @@ body.panel-abierto .lista-panel {
         width: 100%;
         font-size: 1rem;
         padding: 12px 16px;
+    }
+}
+
+/* =========================================================
+   Estilo de botones y menús (Administrar datos y Menú principal)
+   Todo se mide con --u: 1 % del lado corto de la pantalla
+   (sirve igual en 4:3 y 16:9). Con el panel de lista abierto,
+   --u se reduce para que el menú quepa en la mitad izquierda.
+   ========================================================= */
+:root {
+    --u: 1vmin;
+}
+
+@media (min-width: 1100.02px) {
+    body.panel-abierto {
+        --u: min(1vmin, 0.37vw);
+    }
+}
+
+/* Botón base: icono + texto, borde blanco, tipo píldora */
+.admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    min-height: max(40px, calc(var(--u) * 6));
+    margin: 0;
+    padding: 0.35em 1.05em;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: white;
+    font-size: max(0.85rem, calc(var(--u) * 2.1));
+    font-weight: 600;
+    line-height: 1.1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.admin-btn:hover,
+.admin-btn.activo {
+    background: white;
+    color: #111;
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+}
+
+.admin-btn:focus-visible,
+.admin-btn:focus-within {
+    outline: 3px solid #f1cf5f;
+    outline-offset: 2px;
+}
+
+/* Acción principal: dorado sólido */
+.admin-btn-principal {
+    border-color: #f1cf5f;
+    background: #f1cf5f;
+    color: #1b1504;
+    font-weight: 800;
+}
+
+.admin-btn-principal:hover {
+    background: #ffe28a;
+    border-color: #ffe28a;
+    color: #1b1504;
+    box-shadow: 0 0 26px rgba(241, 207, 95, 0.55);
+}
+
+/* Cargar: contorno dorado */
+.admin-btn-cargar {
+    border-color: #f1cf5f;
+    color: #f1cf5f;
+}
+
+.admin-btn-cargar:hover {
+    background: #f1cf5f;
+    color: #1b1504;
+    box-shadow: 0 0 18px rgba(241, 207, 95, 0.45);
+}
+
+.admin-btn-cargar .file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+/* Acciones que borran datos */
+.admin-btn-peligro {
+    border-color: #e5636f;
+    color: #ffb3b9;
+}
+
+.admin-btn-peligro:hover {
+    background: #dc3545;
+    border-color: #dc3545;
+    color: white;
+    box-shadow: 0 0 18px rgba(220, 53, 69, 0.45);
+}
+
+.admin-btn.deshabilitado,
+.admin-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: none;
+}
+
+.admin-btn-peligro.deshabilitado:hover,
+.admin-btn-peligro:disabled:hover {
+    color: #ffb3b9;
+    border-color: #e5636f;
+}
+
+.admin-btn.deshabilitado:not(.admin-btn-peligro):hover {
+    color: white;
+}
+
+.admin-btn-grande {
+    min-height: max(46px, calc(var(--u) * 7));
+    padding: 0.35em 1.6em;
+    font-size: max(1rem, calc(var(--u) * 2.5));
+}
+
+/* ---------- Administrar datos ---------- */
+.admin-main {
+    height: auto;
+    min-height: 100vh;
+    padding: max(12px, calc(var(--u) * 3)) 0;
+    gap: max(10px, calc(var(--u) * 2.2));
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.admin-titulo {
+    margin: 0;
+    font-size: max(1.9rem, calc(var(--u) * 7));
+    letter-spacing: 0.02em;
+    text-align: center;
+}
+
+.admin-datos {
+    width: min(94vw, calc(var(--u) * 125));
+    display: flex;
+    flex-direction: column;
+    gap: max(8px, calc(var(--u) * 1.6));
+}
+
+.dato {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: max(8px, calc(var(--u) * 1.6)) max(12px, calc(var(--u) * 2.4));
+    padding: max(10px, calc(var(--u) * 2)) max(14px, calc(var(--u) * 2.6));
+    background: rgba(15, 20, 35, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    backdrop-filter: blur(4px);
+}
+
+.dato-destacado {
+    border-color: rgba(241, 207, 95, 0.55);
+}
+
+.dato-info {
+    flex: 1 1 calc(var(--u) * 36);
+    display: flex;
+    align-items: center;
+    gap: max(10px, calc(var(--u) * 2));
+    min-width: min(100%, 220px);
+}
+
+.dato-info > div {
+    min-width: 0;
+}
+
+.dato-icono {
+    font-size: max(1.5rem, calc(var(--u) * 4.6));
+    color: #f1cf5f;
+    flex: 0 0 auto;
+}
+
+.dato-titulo {
+    margin: 0;
+    font-size: max(1.1rem, calc(var(--u) * 3));
+    font-weight: 800;
+}
+
+.dato-conteo {
+    margin: 0.1em 0 0;
+    font-size: max(0.85rem, calc(var(--u) * 2));
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.dato-conteo strong {
+    color: #f1cf5f;
+}
+
+.dato-formato {
+    margin: 0.15em 0 0;
+    font-size: max(0.7rem, calc(var(--u) * 1.5));
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.dato-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: max(6px, calc(var(--u) * 1.2));
+}
+
+.admin-pie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: max(8px, calc(var(--u) * 1.6));
+}
+
+/* ---------- Menú principal ---------- */
+.menu-principal {
+    gap: max(14px, calc(var(--u) * 3));
+    padding: 0 16px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    text-align: center;
+}
+
+.menu-principal-evento {
+    margin: 0;
+    color: #f1cf5f;
+    font-size: max(0.85rem, calc(var(--u) * 2.2));
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+
+.menu-principal-titulo {
+    margin: 0;
+    font-size: max(2.2rem, calc(var(--u) * 9));
+    font-weight: 800;
+    line-height: 1.05;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+.menu-principal-opciones {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: max(10px, calc(var(--u) * 2));
+    width: min(90vw, max(320px, calc(var(--u) * 60)));
+    margin-top: max(6px, calc(var(--u) * 1.5));
+}
+
+.menu-principal-opciones .admin-btn {
+    min-height: max(56px, calc(var(--u) * 10));
+    font-size: max(1.2rem, calc(var(--u) * 3.6));
+}
+
+.menu-principal .alert {
+    width: min(90vw, max(320px, calc(var(--u) * 60)));
+    margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-btn {
+        transition: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .admin-datos {
+        width: calc(100vw - 24px);
+    }
+
+    .dato-acciones,
+    .admin-pie {
+        width: 100%;
+    }
+
+    .dato-acciones .admin-btn,
+    .admin-pie .admin-btn {
+        flex: 1 1 auto;
     }
 }

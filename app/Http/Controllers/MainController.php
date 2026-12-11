@@ -6,6 +6,7 @@ use App\Models\empleado;
 use App\Models\premio;
 use App\Models\resultado;
 use App\Models\Ganador;
+use App\Models\GanadorAnterior;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\QueryException;
@@ -64,12 +65,94 @@ class MainController extends Controller
 
     public function admin()
     {
-        return view('admin');
+        return view('admin', ['resumen' => $this->conteos()]);
+    }
+
+    /** Cuántos registros tiene cada lista (para las tarjetas de Administrar datos). */
+    private function conteos(): array
+    {
+        return [
+            'empleados' => empleado::count(),
+            'premios' => premio::count(),
+            'anteriores' => GanadorAnterior::count(),
+            'ganadores' => Ganador::count(),
+        ];
+    }
+
+    public function resumenAdmin()
+    {
+        return response()->json($this->conteos());
+    }
+
+    public function listaGanadores()
+    {
+        $ganadores = Ganador::select('numero_emp', 'nombre', 'area', 'n_premio', 'premio', 'created_at')
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get()
+            ->values()
+            ->map(fn ($g, $i) => [
+                'orden' => $i + 1,
+                'numero_emp' => $g->numero_emp,
+                'nombre' => $g->nombre,
+                'area' => $g->area,
+                'n_premio' => $g->n_premio,
+                'premio' => $g->premio,
+                'hora' => $g->created_at?->timezone('America/Mexico_City')->format('H:i'),
+            ]);
+
+        return response()->json($ganadores);
+    }
+
+    /**
+     * Descarga los ganadores en CSV. El formato coincide con la carga de
+     * "Ganadores anteriores", para restringirlos en la rifa del próximo año.
+     */
+    public function descargarGanadores()
+    {
+        $ganadores = Ganador::select('numero_emp', 'nombre', 'area', 'n_premio', 'premio')
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get();
+        $archivo = 'ganadores_rifa_' . now()->year . '.csv';
+
+        return response()->streamDownload(function () use ($ganadores) {
+            $salida = fopen('php://output', 'w');
+            fwrite($salida, "\xEF\xBB\xBF"); // BOM: Excel respeta los acentos
+            fputcsv($salida, ['numero_emp', 'nombre', 'area', 'n_premio', 'premio']);
+            foreach ($ganadores as $g) {
+                fputcsv($salida, [$g->numero_emp, $g->nombre, $g->area, $g->n_premio, $g->premio]);
+            }
+            fclose($salida);
+        }, $archivo, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Vacía una sola lista: empleados, premios o ganadores anteriores. */
+    public function vaciarLista(string $lista)
+    {
+        $listas = [
+            'empleados' => [empleado::class, 'la lista de empleados'],
+            'premios' => [premio::class, 'la lista de premios'],
+            'anteriores' => [GanadorAnterior::class, 'la lista de ganadores anteriores'],
+        ];
+        if (!isset($listas[$lista])) {
+            return $this->errorDetallado('Esa lista no existe.', [], 404);
+        }
+        [$modelo, $nombre] = $listas[$lista];
+
+        try {
+            $borrados = $modelo::query()->delete();
+            return response()->json(['success' => true, 'status' => ucfirst($nombre) . " se vació ($borrados registros eliminados)."]);
+        } catch (Throwable $e) {
+            Log::error("Error al vaciar $nombre", ['error' => $e->getMessage()]);
+            return $this->errorDetallado("Error al vaciar $nombre.", [$e->getMessage()], 500);
+        }
     }
 
     public function listaEmpleados()
     {
         $ganadores = Ganador::pluck('numero_emp')->flip();
+        $anteriores = GanadorAnterior::pluck('numero_emp')->flip();
         $empleados = empleado::select('numero_emp', 'nombre', 'area', 'direccion')
             ->orderBy('nombre')
             ->get()
@@ -79,6 +162,7 @@ class MainController extends Controller
                 'area' => $e->area,
                 'direccion' => $e->direccion ?? '',
                 'ganador' => $ganadores->has($e->numero_emp),
+                'restringido' => $anteriores->has($e->numero_emp),
             ]);
 
         return response()->json($empleados);
@@ -98,6 +182,66 @@ class MainController extends Controller
             ]);
 
         return response()->json($premios);
+    }
+
+    public function listaGanadoresAnteriores()
+    {
+        $empleados = empleado::pluck('nombre', 'numero_emp');
+        $anteriores = GanadorAnterior::select('numero_emp', 'nombre')
+            ->get()
+            ->map(fn ($g) => [
+                'numero_emp' => $g->numero_emp,
+                'nombre' => $g->nombre ?: ($empleados->get($g->numero_emp) ?? ''),
+                'en_empleados' => $empleados->has($g->numero_emp),
+            ])
+            ->sortBy('nombre')
+            ->values();
+
+        return response()->json($anteriores);
+    }
+
+    public function uploadGanadoresAnteriores(Request $request)
+    {
+        $request->validate(
+            ['ganadores_anteriores_csv' => 'required|file|mimes:csv,txt'],
+            $this->mensajesArchivo('ganadores_anteriores_csv', 'ganadores anteriores')
+        );
+
+        // La restricción se hace por número de empleado; el nombre es opcional y se aceptan
+        // columnas extra (area, n_premio, premio) para poder usar el listado de ganadores tal cual
+        $filas = $this->leerCsv($request->file('ganadores_anteriores_csv')->getRealPath(), range(1, 5), 'ganadores anteriores', 'numero_emp, nombre (opcional), area, n_premio, premio (opcionales, se ignoran)');
+        if ($filas instanceof JsonResponse) {
+            return $filas;
+        }
+
+        $errores = [];
+        $vistos = [];
+        foreach ($filas as [$linea, $d]) {
+            $numero = $d[0];
+            $nombre = $d[1] ?? '';
+            if ($numero === '' || strtoupper($numero) === 'S/N') {
+                $errores[] = "Línea $linea: falta el número de empleado (es el dato que se usa para excluirlo de la rifa).";
+            } elseif (mb_strlen($numero) > 20) {
+                $errores[] = "Línea $linea: el número de empleado excede 20 caracteres.";
+            } elseif (isset($vistos[$numero])) {
+                $errores[] = "Línea $linea: el número de empleado $numero está repetido (ya aparece en la línea {$vistos[$numero]}).";
+            } else {
+                $vistos[$numero] = $linea;
+            }
+            if (mb_strlen($nombre) > 100) {
+                $errores[] = "Línea $linea: el nombre excede 100 caracteres.";
+            }
+        }
+        if ($errores) {
+            return $this->errorDetallado('El archivo de ganadores anteriores tiene errores; no se cargó nada.', $errores);
+        }
+
+        $registros = array_map(fn ($f) => [
+            'numero_emp' => $f[1][0],
+            'nombre' => ($f[1][1] ?? '') === '' ? null : $f[1][1],
+        ], $filas);
+
+        return $this->reemplazarTabla(GanadorAnterior::class, $registros, 'ganadores anteriores');
     }
 
     public function uploadEmpleados(Request $request)
@@ -220,12 +364,15 @@ class MainController extends Controller
     /**
      * Lee un CSV (omitiendo el encabezado y las líneas vacías) y devuelve
      * [[número de línea, [columnas...]], ...], o una respuesta de error detallada.
+     *
+     * @param int|int[] $columnas cantidad de columnas aceptada (o lista de cantidades válidas)
      */
-    /** @param int|int[] $columnas cantidad de columnas aceptada (o lista de cantidades válidas) */
     private function leerCsv(string $ruta, int|array $columnas, string $tipo, string $formato)
     {
         $permitidas = (array) $columnas;
-        $esperadas = implode(' o ', $permitidas);
+        $esperadas = count($permitidas) > 2 && max($permitidas) - min($permitidas) === count($permitidas) - 1
+            ? 'de ' . min($permitidas) . ' a ' . max($permitidas)
+            : implode(' o ', $permitidas);
 
         $archivo = @fopen($ruta, 'r');
         if ($archivo === false) {
@@ -339,11 +486,20 @@ class MainController extends Controller
         }
     }
 
+    /** Números de empleado que no pueden ganar: ya ganaron esta rifa o ganaron en una anterior. */
+    private function numerosExcluidos(): array
+    {
+        return Ganador::pluck('numero_emp')
+            ->merge(GanadorAnterior::pluck('numero_emp'))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     /** Resumen para la pantalla de inicio de la rifa. */
     public function estadoRifa()
     {
         $premiosUsados = Ganador::where('n_premio', '<>', 'EXTRA')->pluck('n_premio');
-        $empleadosGanadores = Ganador::pluck('numero_emp');
 
         $premiosTotal = premio::count();
         $premiosDisponibles = premio::whereNotIn('numero_premio', $premiosUsados)->count();
@@ -353,7 +509,8 @@ class MainController extends Controller
             'premios_disponibles' => $premiosDisponibles,
             'premios_entregados' => $premiosTotal - $premiosDisponibles,
             'participantes_total' => empleado::count(),
-            'participantes_disponibles' => empleado::whereNotIn('numero_emp', $empleadosGanadores)->count(),
+            'participantes_disponibles' => empleado::whereNotIn('numero_emp', $this->numerosExcluidos())->count(),
+            'participantes_restringidos' => empleado::whereIn('numero_emp', GanadorAnterior::pluck('numero_emp'))->count(),
             'ganadores' => Ganador::count(),
         ]);
     }
@@ -368,9 +525,8 @@ class MainController extends Controller
 
     public function getEmpleadosDisponibles()
     {
-        $ganadores = Ganador::pluck('numero_emp')->toArray();
         return Empleado::select('id', 'numero_emp', 'nombre', 'area')
-            ->whereNotIn('numero_emp', $ganadores)
+            ->whereNotIn('numero_emp', $this->numerosExcluidos())
             ->get();
     }
 
@@ -383,6 +539,13 @@ class MainController extends Controller
             'n_premio' => 'required|string',
             'premio' => 'required|string',
         ]);
+
+        if (GanadorAnterior::where('numero_emp', $request->numero_emp)->exists()) {
+            return response()->json([
+                'success' => false,
+                'status' => "El empleado {$request->numero_emp} ganó en una rifa anterior y no puede participar.",
+            ], 422);
+        }
 
         Ganador::create($request->only(['numero_emp', 'nombre', 'area', 'n_premio', 'premio']));
 
@@ -404,8 +567,8 @@ class MainController extends Controller
         ]);
 
         // Obtener empleados que NO hayan ganado aún
-        $ganadoresActuales = Ganador::pluck('numero_emp')->toArray();
-        $empleadosDisponibles = Empleado::whereNotIn('numero_emp', $ganadoresActuales)->get();
+        // ni los de rifas anteriores
+        $empleadosDisponibles = Empleado::whereNotIn('numero_emp', $this->numerosExcluidos())->get();
 
         if ($empleadosDisponibles->isEmpty()) {
             return response()->json(['error' => 'No hay empleados disponibles para sorteo.'], 400);
