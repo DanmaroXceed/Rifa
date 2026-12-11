@@ -22,3 +22,7 @@ yarn-error.log
 /.vscode
 /.zed
 /dbdata
+# Listas de empleados y premios: se cargan desde /admin, no se versionan
+/catalogos
+/empleados.csv
+/premios.csv

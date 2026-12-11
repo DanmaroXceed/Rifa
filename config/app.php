@@ -123,4 +123,10 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    | Contraseña para las acciones de administración (cargar CSV, reiniciar).
+    | Si está vacía, todas esas acciones se rechazan.
+    */
+    'admin_password' => env('ADMIN_PASSWORD', ''),
+
 ];

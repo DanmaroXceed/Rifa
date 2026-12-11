@@ -339,3 +339,484 @@
 body.inicio-activo .btn-flotante-ganadores {
     display: none;
 }
+
+/* --- Admin: botón para ver listas --- */
+.ver-lista-button {
+    width: 80px;
+    padding: 15px 10px;
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.ver-lista-button.activo {
+    background-color: white;
+    color: black;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+}
+
+/* --- Admin: desplazamiento del menú al abrir el panel --- */
+.admin-main {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.panel-abierto .admin-main {
+    transform: translateX(-26vw);
+}
+
+/* --- Admin: panel lateral de listas --- */
+.lista-panel {
+    position: fixed;
+    top: 4vh;
+    right: 2vw;
+    bottom: 4vh;
+    width: 46vw;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    background: rgba(15, 20, 35, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    color: white;
+    font-family: "Arial", sans-serif;
+    transform: translateX(calc(100% + 4vw));
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.4s ease,
+                visibility 0s linear 0.5s;
+}
+
+body.panel-abierto .lista-panel {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.4s ease,
+                visibility 0s;
+}
+
+.lista-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 18px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.lista-panel-titulo {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+
+.lista-panel-resumen {
+    font-size: 0.95rem;
+    color: #bbb;
+}
+
+.lista-panel-cerrar {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.4rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.lista-panel-cerrar:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/*
+ * Cuerpo del panel: los controles (mostrar/buscar) y el pie (info/paginación)
+ * quedan fijos; solo la tabla tiene scroll.
+ * DataTables genera: .dt-container > .row (controles) + .row (tabla) + .row (pie)
+ */
+.lista-panel-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 20px 16px;
+}
+
+.lista-panel-body .dt-container {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    color: white;
+}
+
+.lista-panel-body .dt-container > .row {
+    flex-shrink: 0;
+    margin: 0;
+    align-items: center;
+    gap: 10px;
+}
+
+.lista-panel-body .dt-container > .row > [class*="col"] {
+    padding: 0;
+}
+
+/* Fila de controles */
+.lista-panel-body .dt-container > .row:first-child {
+    margin-top: 0 !important;
+    padding-bottom: 12px;
+}
+
+/* Fila de la tabla: única zona con scroll */
+.lista-panel-body .dt-container > .row:nth-child(2) {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    margin-top: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
+
+/* Fila del pie: info + paginación */
+.lista-panel-body .dt-container > .row:last-child {
+    margin-top: 0 !important;
+    padding-top: 12px;
+}
+
+.lista-panel-body .dt-container label,
+.lista-panel-body .dt-info {
+    color: #ccc;
+    font-size: 0.95rem;
+}
+
+.lista-panel-body .dt-length {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Selector "Mostrar" y buscador con el estilo del panel */
+.lista-panel-body .dt-length select,
+.lista-panel-body .dt-search input {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: white;
+    border-radius: 5px;
+}
+
+.lista-panel-body .dt-length select {
+    width: auto;
+    display: inline-block;
+    padding-right: 2rem;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+.lista-panel-body .dt-length select option {
+    background-color: #1a2133;
+    color: white;
+}
+
+.lista-panel-body .dt-search input {
+    margin-left: 8px;
+    width: 220px;
+}
+
+.lista-panel-body .dt-length select:focus,
+.lista-panel-body .dt-search input:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: white;
+    color: white;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+.lista-panel-body .dt-search input::placeholder {
+    color: #999;
+}
+
+/* Tabla */
+.lista-panel-body .table {
+    font-size: 0.9rem;
+    margin: 0 !important;
+    --bs-table-bg: transparent;
+}
+
+.lista-panel-body table.dataTable thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: #161c2c;
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Paginación con el estilo de los botones del menú */
+.lista-panel-body .dt-paging .pagination {
+    margin: 0;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.lista-panel-body .dt-paging .page-link {
+    min-width: 38px;
+    padding: 6px 10px;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 5px !important;
+    color: white;
+    transition: all 0.2s ease;
+    box-shadow: none;
+}
+
+.lista-panel-body .dt-paging .page-link:hover {
+    background-color: white;
+    border-color: white;
+    color: black;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+}
+
+.lista-panel-body .dt-paging .page-link:focus {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4);
+}
+
+.lista-panel-body .dt-paging .page-item.active .page-link {
+    background-color: white;
+    border-color: white;
+    color: black;
+    font-weight: bold;
+}
+
+.lista-panel-body .dt-paging .page-item.disabled .page-link {
+    background-color: transparent;
+    border-color: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* Pantallas angostas: el panel cubre el menú en lugar de empujarlo */
+@media (max-width: 1100px) {
+    body.panel-abierto .admin-main {
+        transform: none;
+    }
+
+    .lista-panel {
+        left: 2vw;
+        width: auto;
+        background: rgba(15, 20, 35, 0.98);
+    }
+}
+
+/* Teléfonos y tabletas pequeñas */
+@media (max-width: 767.98px) {
+    /* Menú: que los botones no rebasen el ancho de la pantalla */
+    .menu-title {
+        font-size: 2.4rem;
+        text-align: center;
+    }
+
+    .menu-button {
+        width: calc(100vw - 40px);
+        max-width: 400px;
+        font-size: 1.25rem;
+        padding: 12px 20px;
+    }
+
+    .form-group-file {
+        width: calc(100vw - 40px);
+        max-width: 400px;
+    }
+
+    .file-input + .file-select-button {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto;
+        font-size: 1.25rem;
+        padding: 12px 20px;
+    }
+
+    .upload-button,
+    .ver-lista-button {
+        flex: 0 0 64px;
+        width: 64px;
+        padding: 12px 8px;
+    }
+
+    .lista-panel {
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        border-radius: 0;
+        border: none;
+        background: rgb(15, 20, 35);
+    }
+
+    .lista-panel-header {
+        padding: 14px 16px;
+    }
+
+    .lista-panel-titulo {
+        font-size: 1.3rem;
+    }
+
+    .lista-panel-body {
+        padding: 10px 12px 12px;
+    }
+
+    /* Controles y pie apilados y centrados */
+    .lista-panel-body .dt-container > .row:first-child,
+    .lista-panel-body .dt-container > .row:last-child {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .lista-panel-body .dt-container > .row > [class*="col"] {
+        display: flex;
+        justify-content: center;
+        margin: 0 !important;
+    }
+
+    .lista-panel-body .dt-search {
+        width: 100%;
+    }
+
+    .lista-panel-body .dt-search label {
+        display: none;
+    }
+
+    .lista-panel-body div.dt-container div.dt-search input {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .lista-panel-body .dt-paging .pagination {
+        justify-content: center;
+    }
+
+    .lista-panel-body .dt-paging .page-link {
+        min-width: 34px;
+        padding: 5px 8px;
+    }
+
+    .lista-panel-body .table {
+        font-size: 0.8rem;
+    }
+}
+
+
+/* --- Admin: avisos flotantes (resultado de cargas y reinicios) --- */
+.avisos {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 900; /* sobre el panel de listas, debajo del modal de contraseña */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    pointer-events: none;
+}
+
+.aviso {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px;
+    border-radius: 8px;
+    border: 2px solid;
+    background: rgba(15, 20, 35, 0.97);
+    color: white;
+    font-family: "Arial", sans-serif;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    pointer-events: auto;
+    animation: aviso-entrada 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aviso {
+    max-width: min(640px, calc(100vw - 32px));
+}
+
+.aviso > i {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    align-self: flex-start;
+}
+
+.aviso-cuerpo {
+    min-width: 0;
+}
+
+.aviso-titulo {
+    display: block;
+    font-weight: bold;
+}
+
+.aviso-detalles {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    font-size: 0.95rem;
+    color: #ddd;
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+.aviso-detalles li + li {
+    margin-top: 3px;
+}
+
+.aviso-exito {
+    border-color: #28a745;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 18px rgba(40, 167, 69, 0.35);
+}
+
+.aviso-exito > i {
+    color: #3ddc68;
+}
+
+.aviso-error {
+    border-color: #dc3545;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 18px rgba(220, 53, 69, 0.35);
+}
+
+.aviso-error > i {
+    color: #ff5c6c;
+}
+
+.aviso.saliendo {
+    animation: aviso-salida 0.3s ease forwards;
+}
+
+@keyframes aviso-entrada {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes aviso-salida {
+    from { opacity: 1; transform: translateY(0); }
+    to   { opacity: 0; transform: translateY(-20px); }
+}
+
+@media (max-width: 767.98px) {
+    .avisos {
+        top: 12px;
+        width: calc(100vw - 24px);
+    }
+
+    .aviso {
+        width: 100%;
+        font-size: 1rem;
+        padding: 12px 16px;
+    }
+}
