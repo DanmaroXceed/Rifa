@@ -22,8 +22,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Detrás del proxy/Cloudflare la petición llega como http, pero el sitio se
         // sirve por https: sin esto route() genera URLs http y el navegador bloquea
-        // los fetch (contenido mixto). Se toma el esquema de APP_URL.
-        if (str_starts_with((string) config('app.url'), 'https://')) {
+        // los fetch (contenido mixto). Se fuerza en producción o si APP_URL es https.
+        if ($this->app->environment('production') || str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
     }
