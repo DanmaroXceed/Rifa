@@ -8,5 +8,11 @@
         <button type="submit" class="menu-button upload-button" style="display: none;">
             <i class="bi bi-upload"></i>
         </button>
+        @isset($lista)
+            <button type="button" class="menu-button ver-lista-button" data-lista="{{ $lista }}"
+                    title="Ver lista de {{ $lista }}" aria-label="Ver lista de {{ $lista }}" aria-expanded="false">
+                <i class="bi bi-card-list"></i>
+            </button>
+        @endisset
     </div>
 </form>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\MainController;
+use App\Http\Middleware\VerificarClaveAdmin;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [MainController::class, 'menu'])->name('menu');
@@ -14,7 +15,11 @@ Route::get('/ganadores', [MainController::class, 'getGanadores']);
 Route::post('/resultados', [MainController::class, 'store']);
 
 Route::get('/admin', [MainController::class, 'admin'])->name('admin');
-Route::post('/admin/empleados', [MainController::class, 'uploadEmpleados'])->name('admin.upload.empleados');
-Route::post('/admin/premios', [MainController::class, 'uploadPremios'])->name('admin.upload.premios');
-Route::post('/admin/reset', [MainController::class, 'resetSystem'])->name('admin.reset');
-Route::post('/admin/reset/ganadores', [MainController::class, 'resetGanadores'])->name('admin.reset.ganadores');
+Route::get('/admin/lista/empleados', [MainController::class, 'listaEmpleados'])->name('admin.lista.empleados');
+Route::get('/admin/lista/premios', [MainController::class, 'listaPremios'])->name('admin.lista.premios');
+Route::middleware(VerificarClaveAdmin::class)->group(function () {
+    Route::post('/admin/empleados', [MainController::class, 'uploadEmpleados'])->name('admin.upload.empleados');
+    Route::post('/admin/premios', [MainController::class, 'uploadPremios'])->name('admin.upload.premios');
+    Route::post('/admin/reset', [MainController::class, 'resetSystem'])->name('admin.reset');
+    Route::post('/admin/reset/ganadores', [MainController::class, 'resetGanadores'])->name('admin.reset.ganadores');
+});
