@@ -65,155 +65,6 @@
     color: white;
 }
 
-.menu-options {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.menu-button {
-    background-color: rgba(255, 255, 255, 0.1);
-    border: 2px solid white;
-    color: white;
-    padding: 15px 30px;
-    margin: 10px;
-    font-size: 1.5rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    width: 400px;
-    text-align: center;
-    text-decoration: none;
-    border-radius: 5px;
-    /* Ensure consistent border-radius */
-}
-
-.menu-button:hover {
-    background-color: white;
-    color: black;
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
-}
-
-.menu-button.critical {
-    border-color: #dc3545;
-}
-
-.menu-button.critical:hover {
-    background-color: #dc3545;
-    color: white;
-    box-shadow: 0 0 20px rgba(220, 53, 69, 0.5);
-}
-
-.menu-button.warning {
-    /* Inherit background and text color from .menu-button */
-    border-color: #ffc107; /* Yellow border */
-}
-
-.menu-button.warning:hover {
-    background-color: #ffc107; /* Solid yellow background */
-    color: black; /* Black text for contrast */
-    border-color: #ffc107; /* Maintain yellow border */
-    box-shadow: 0 0 20px rgba(255, 193, 7, 0.5);
-}
-
-.menu-button.warning:focus,
-.menu-button.warning:active {
-    outline: none;
-    background-color: #ffc107; /* Solid yellow background, like hover */
-    color: black; /* Black text */
-    border-color: #ffc107;
-    box-shadow: none;
-}
-
-.admin-forms {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-}
-
-.upload-form {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-}
-
-.form-group-file {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 0;
-}
-
-.file-input {
-    width: 0.1px;
-    height: 0.1px;
-    opacity: 0;
-    overflow: hidden;
-    position: absolute;
-    z-index: -1;
-}
-
-.file-input + .file-select-button {
-    /* Inherit menu-button styles */
-    background-color: rgba(255, 255, 255, 0.1);
-    border: 2px solid white;
-    color: white;
-    padding: 15px 30px;
-    /* Match menu-button padding */
-    font-size: 1.5rem;
-    /* Match menu-button font-size */
-    cursor: pointer;
-    transition: all 0.3s ease;
-    width: 300px;
-    text-align: center;
-    margin: 0;
-    border-radius: 5px;
-    /* Ensure consistent border-radius */
-}
-
-.file-input + .file-select-button:hover {
-    background-color: white;
-    color: black;
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
-}
-
-.file-input:focus + .file-select-button {
-    outline: none; /* Remove default focus outline */
-}
-
-.file-input + .file-select-button span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%; /* Ensure span takes full height of label */
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.upload-button {
-    background-color: #28a745;
-    border-color: #28a745;
-    width: 80px;
-    padding: 15px 10px;
-    margin: 0;
-    border-radius: 5px;
-    /* Ensure consistent border-radius */
-    font-size: 1.5rem;
-    /* Match menu-button font-size for icon */
-}
-
-.upload-button:hover {
-    background-color: #218838;
-    border-color: #1e7e34;
-    color: white;
-    box-shadow: 0 0 20px rgba(40, 167, 69, 0.5);
-}
-
 /* Botón flotante simple */
 .btn-flotante-ganadores {
     position: fixed;
@@ -338,20 +189,6 @@
 /* Ocultar botón en pantalla inicial */
 body.inicio-activo .btn-flotante-ganadores {
     display: none;
-}
-
-/* --- Admin: botón para ver listas --- */
-.form-group-file .ver-lista-button {
-    width: 80px;
-    padding: 15px 10px;
-    margin: 0;
-    font-size: 1.5rem;
-}
-
-.form-group-file .ver-lista-button.activo {
-    background-color: white;
-    color: black;
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
 }
 
 /* --- Admin: desplazamiento del menú al abrir el panel --- */
@@ -615,37 +452,9 @@ body.panel-abierto .lista-panel {
 
 /* Teléfonos y tabletas pequeñas */
 @media (max-width: 767.98px) {
-    /* Menú: que los botones no rebasen el ancho de la pantalla */
     .menu-title {
         font-size: 2.4rem;
         text-align: center;
-    }
-
-    .menu-button {
-        width: calc(100vw - 40px);
-        max-width: 400px;
-        font-size: 1.25rem;
-        padding: 12px 20px;
-    }
-
-    .form-group-file {
-        width: calc(100vw - 40px);
-        max-width: 400px;
-    }
-
-    .file-input + .file-select-button {
-        flex: 1 1 auto;
-        min-width: 0;
-        width: auto;
-        font-size: 1.25rem;
-        padding: 12px 20px;
-    }
-
-    .upload-button,
-    .form-group-file .ver-lista-button {
-        flex: 0 0 64px;
-        width: 64px;
-        padding: 12px 8px;
     }
 
     .lista-panel {
@@ -710,7 +519,6 @@ body.panel-abierto .lista-panel {
         font-size: 0.8rem;
     }
 }
-
 
 /* --- Admin: avisos flotantes (resultado de cargas y reinicios) --- */
 .avisos {
