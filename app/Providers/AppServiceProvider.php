@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Detrás del proxy/Cloudflare la petición llega como http, pero el sitio se
+        // sirve por https: sin esto route() genera URLs http y el navegador bloquea
+        // los fetch (contenido mixto). Se toma el esquema de APP_URL.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
     }
 }
