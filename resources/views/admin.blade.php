@@ -101,6 +101,7 @@
                     { title: 'No. Emp.', data: 'numero_emp' },
                     { title: 'Nombre', data: 'nombre' },
                     { title: 'Área', data: 'area' },
+                    { title: 'Dirección', data: 'direccion' },
                     { title: 'Estado', data: 'ganador',
                       render: (g, type) => type === 'display'
                           ? (g ? '<span class="badge bg-warning text-dark">Ganador</span>' : '<span class="badge bg-secondary">Participa</span>')

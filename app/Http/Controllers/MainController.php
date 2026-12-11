@@ -70,13 +70,14 @@ class MainController extends Controller
     public function listaEmpleados()
     {
         $ganadores = Ganador::pluck('numero_emp')->flip();
-        $empleados = empleado::select('numero_emp', 'nombre', 'area')
+        $empleados = empleado::select('numero_emp', 'nombre', 'area', 'direccion')
             ->orderBy('nombre')
             ->get()
             ->map(fn ($e) => [
                 'numero_emp' => $e->numero_emp,
                 'nombre' => $e->nombre,
                 'area' => $e->area,
+                'direccion' => $e->direccion ?? '',
                 'ganador' => $ganadores->has($e->numero_emp),
             ]);
 
@@ -106,7 +107,8 @@ class MainController extends Controller
             $this->mensajesArchivo('empleados_csv', 'empleados')
         );
 
-        $filas = $this->leerCsv($request->file('empleados_csv')->getRealPath(), 3, 'empleados', 'numero_emp, nombre, area');
+        // La 4.ª columna (dirección) es opcional y solo informativa
+        $filas = $this->leerCsv($request->file('empleados_csv')->getRealPath(), [3, 4], 'empleados', 'numero_emp, nombre, area, direccion (opcional)');
         if ($filas instanceof JsonResponse) {
             return $filas;
         }
@@ -115,6 +117,7 @@ class MainController extends Controller
         $vistos = [];
         foreach ($filas as [$linea, $d]) {
             [$numero, $nombre, $area] = $d;
+            $direccion = $d[3] ?? '';
             if ($nombre === '') {
                 $errores[] = "Línea $linea: el nombre está vacío.";
             } elseif (mb_strlen($nombre) > 100) {
@@ -124,6 +127,9 @@ class MainController extends Controller
                 $errores[] = "Línea $linea: el área está vacía.";
             } elseif (mb_strlen($area) > 200) {
                 $errores[] = "Línea $linea: el área excede 200 caracteres.";
+            }
+            if (mb_strlen($direccion) > 200) {
+                $errores[] = "Línea $linea: la dirección excede 200 caracteres.";
             }
             if (mb_strlen($numero) > 20) {
                 $errores[] = "Línea $linea: el número de empleado excede 20 caracteres.";
@@ -144,6 +150,7 @@ class MainController extends Controller
             'numero_emp' => $f[1][0] === '' ? 'S/N' : $f[1][0],
             'nombre' => $f[1][1],
             'area' => $f[1][2],
+            'direccion' => ($f[1][3] ?? '') === '' ? null : $f[1][3],
         ], $filas);
 
         return $this->reemplazarTabla(empleado::class, $registros, 'empleados');
@@ -214,8 +221,12 @@ class MainController extends Controller
      * Lee un CSV (omitiendo el encabezado y las líneas vacías) y devuelve
      * [[número de línea, [columnas...]], ...], o una respuesta de error detallada.
      */
-    private function leerCsv(string $ruta, int $columnas, string $tipo, string $formato)
+    /** @param int|int[] $columnas cantidad de columnas aceptada (o lista de cantidades válidas) */
+    private function leerCsv(string $ruta, int|array $columnas, string $tipo, string $formato)
     {
+        $permitidas = (array) $columnas;
+        $esperadas = implode(' o ', $permitidas);
+
         $archivo = @fopen($ruta, 'r');
         if ($archivo === false) {
             return $this->errorDetallado("No se pudo abrir el archivo de $tipo.", [], 500);
@@ -235,8 +246,8 @@ class MainController extends Controller
             if (count($datos) === 1 && trim((string) $datos[0]) === '') {
                 continue; // línea vacía
             }
-            if (count($datos) !== $columnas) {
-                $errores[] = "Línea $linea: tiene " . count($datos) . " columnas y se esperaban $columnas ($formato).";
+            if (!in_array(count($datos), $permitidas, true)) {
+                $errores[] = "Línea $linea: tiene " . count($datos) . " columnas y se esperaban $esperadas ($formato).";
                 continue;
             }
             // Acepta archivos guardados desde Excel en ANSI/Windows-1252
