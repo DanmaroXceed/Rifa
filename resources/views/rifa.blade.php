@@ -1,18 +1,58 @@
 @extends('app')
 
 @section('contenido')
-<link href="{{ asset('css/rifa.css') }}" rel="stylesheet">
+<link href="{{ asset('css/rifa.css') }}?v={{ filemtime(public_path('css/rifa.css')) }}" rel="stylesheet">
 
-<div class="video-container">
-    <video autoplay muted loop id="background-video">
-        <source src="{{ asset('background.mp4') }}" type="video/mp4">
-        Tu navegador no soporta el formato de video.
-    </video>
-</div>
+@include('components.fondo')
 
-<div class="content-overlay" id="initial-screen">
-    <h1 id="title" class="animate-character">Rifa Navideña Posada Fiscalía 2025</h1>
-    <button id="start-btn" class="btn-start">Iniciar Rifa</button>
+<div class="inicio" id="initial-screen">
+    <main class="inicio-centro">
+        <p class="inicio-evento">Posada Fiscalía {{ now()->year }}</p>
+        <h1 id="title" class="inicio-titulo">Rifa Navideña</h1>
+
+        {{-- Se llena con el estado real de la rifa (rifa.js → /estado-rifa) --}}
+        <div id="inicio-estado" class="inicio-estado" aria-live="polite">
+            <p class="inicio-cargando">Consultando premios y participantes…</p>
+        </div>
+
+        <button id="start-btn" class="inicio-cta hidden" type="button">
+            <i class="bi bi-play-fill" aria-hidden="true"></i>
+            <span id="start-btn-texto">Iniciar rifa</span>
+        </button>
+        <a id="inicio-cta-admin" class="inicio-cta inicio-cta-secundario hidden" href="{{ route('admin') }}">
+            <i class="bi bi-gear" aria-hidden="true"></i>
+            <span>Ir a Administrar datos</span>
+        </a>
+        <button id="inicio-cta-ganadores" class="inicio-cta hidden" type="button">
+            <i class="bi bi-trophy" aria-hidden="true"></i>
+            <span>Ver ganadores</span>
+        </button>
+        <button id="inicio-cta-reintentar" class="inicio-cta inicio-cta-secundario hidden" type="button">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            <span>Reintentar</span>
+        </button>
+
+        <p id="inicio-atajo" class="inicio-atajo hidden">
+            También puedes presionar <kbd>Espacio</kbd> o <kbd>Enter</kbd>
+        </p>
+    </main>
+
+    <nav class="inicio-barra" aria-label="Opciones">
+        <a class="inicio-barra-btn" href="{{ route('menu') }}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i><span>Menú</span>
+        </a>
+        <div class="inicio-barra-grupo">
+            <button type="button" class="inicio-barra-btn" id="barra-ganadores">
+                <i class="bi bi-trophy" aria-hidden="true"></i><span id="barra-ganadores-texto">Ganadores</span>
+            </button>
+            <button type="button" class="inicio-barra-btn" id="barra-sorteo-especial">
+                <i class="bi bi-star" aria-hidden="true"></i><span>Sorteo especial</span>
+            </button>
+            <button type="button" class="inicio-barra-btn" id="barra-pantalla-completa">
+                <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><span id="barra-pantalla-completa-texto">Pantalla completa</span>
+            </button>
+        </div>
+    </nav>
 </div>
 
 <div class="content-overlay hidden" id="premios-screen">
@@ -44,7 +84,7 @@
 
 <!-- Pantalla de ganadores -->
 <div class="content-overlay hidden" id="ganadores-screen">
-    <h2 class="section-title">🏆 Ganadores de la Rifa 2025</h2>
+    <h2 class="section-title">🏆 Ganadores de la Rifa {{ now()->year }}</h2>
     <div id="lista-ganadores" class="ganadores-grid">
         <!-- Se llenará con JS -->
     </div>
@@ -126,5 +166,5 @@
 <script>
     window.csrfToken = "{{ csrf_token() }}";
 </script>
-<script src="{{ asset('js/rifa.js?v=' . time()) }}"></script>
+<script src="{{ asset('js/rifa.js') }}?v={{ filemtime(public_path('js/rifa.js')) }}"></script>
 @endsection

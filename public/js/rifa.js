@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     async function cargarPremios() {
-        initialScreen.classList.add('hidden');
+        ocultarInicio();
         try {
             const res = await fetch('/premios-disponibles');
             const premios = await res.json();
@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Fin de rifa
     function mostrarFinRifa() {
-        initialScreen.classList.add('hidden');
+        ocultarInicio();
         premiosScreen.classList.add('hidden');
         ruletaScreen.classList.add('hidden');
         finRifaScreen.classList.remove('hidden');
@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Volver al inicio
     btnVolverInicio?.addEventListener('click', () => {
         ganadoresScreen.classList.add('hidden');
-        initialScreen.classList.remove('hidden');
+        mostrarInicio();
     });
 
     // Evento: abrir modal y cargar ganadores
@@ -357,10 +357,181 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Resetear el modal de sorteo especial cuando se cierra
     modalSorteoEspecialEl?.addEventListener('hidden.bs.modal', () => {
+        // El sorteo especial cambia los conteos de la pantalla de inicio
+        if (!initialScreen.classList.contains('hidden')) cargarEstado();
         sorteoEspecialGanador.classList.add('hidden');
         sorteoEspecialRuleta.classList.add('hidden');
         sorteoEspecialInicio.classList.remove('hidden');
         nombreAnimacionEspecial.textContent = 'Preparando...';
         animacionEspecialActiva = false;
     });
+
+    // ==================================================================
+    // Pantalla de inicio: estado de la rifa, atajos y pantalla completa
+    // ==================================================================
+    const inicioEstado = document.getElementById('inicio-estado');
+    const startBtnTexto = document.getElementById('start-btn-texto');
+    const ctaAdmin = document.getElementById('inicio-cta-admin');
+    const ctaGanadores = document.getElementById('inicio-cta-ganadores');
+    const ctaReintentar = document.getElementById('inicio-cta-reintentar');
+    const inicioAtajo = document.getElementById('inicio-atajo');
+    const barraGanadoresTexto = document.getElementById('barra-ganadores-texto');
+    const formatoNumero = new Intl.NumberFormat('es-MX');
+
+    function mostrarInicio() {
+        initialScreen.classList.remove('hidden');
+        document.body.classList.add('en-inicio');
+        cargarEstado();
+    }
+
+    function ocultarInicio() {
+        initialScreen.classList.add('hidden');
+        document.body.classList.remove('en-inicio');
+    }
+
+    function escaparHtml(texto) {
+        const div = document.createElement('div');
+        div.textContent = texto;
+        return div.innerHTML;
+    }
+
+    function indicador(icono, numero, etiqueta) {
+        return `<span class="inicio-indicador"><i class="bi ${icono}" aria-hidden="true"></i>`
+            + `<strong>${formatoNumero.format(numero)}</strong> ${etiqueta}</span>`;
+    }
+
+    function alerta(titulo, detalle, tipo = '') {
+        const icono = tipo === 'info' ? 'bi-info-circle' : 'bi-exclamation-triangle';
+        return `<div class="inicio-alerta ${tipo}" role="${tipo === 'info' ? 'status' : 'alert'}">`
+            + `<i class="bi ${icono}" aria-hidden="true"></i>`
+            + `<div><strong>${escaparHtml(titulo)}</strong><span>${escaparHtml(detalle)}</span></div></div>`;
+    }
+
+    // Muestra solo la acción que corresponde al estado actual
+    function mostrarAccion(accion) {
+        startBtn.classList.toggle('hidden', accion !== 'iniciar' && accion !== 'continuar');
+        ctaAdmin.classList.toggle('hidden', accion !== 'admin');
+        ctaGanadores.classList.toggle('hidden', accion !== 'ganadores');
+        ctaReintentar.classList.toggle('hidden', accion !== 'reintentar');
+        inicioAtajo.classList.toggle('hidden', accion === 'reintentar' || accion === null);
+        if (accion === 'iniciar') startBtnTexto.textContent = 'Iniciar rifa';
+        if (accion === 'continuar') startBtnTexto.textContent = 'Continuar rifa';
+    }
+
+    async function cargarEstado() {
+        let e;
+        try {
+            const res = await fetch('/estado-rifa', { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            e = await res.json();
+        } catch (error) {
+            console.error(error);
+            inicioEstado.innerHTML = alerta(
+                'No se pudo consultar la rifa',
+                'Revisa que el servidor esté encendido y vuelve a intentarlo.'
+            );
+            mostrarAccion('reintentar');
+            return;
+        }
+
+        barraGanadoresTexto.textContent = e.ganadores > 0 ? `Ganadores (${formatoNumero.format(e.ganadores)})` : 'Ganadores';
+
+        // 1. Faltan datos
+        if (e.premios_total === 0 || e.participantes_total === 0) {
+            const faltan = [];
+            if (e.participantes_total === 0) faltan.push('participantes');
+            if (e.premios_total === 0) faltan.push('premios');
+            inicioEstado.innerHTML = alerta(
+                'Faltan datos para empezar',
+                `No hay ${faltan.join(' ni ')} cargados. Cárgalos en "Administrar datos".`
+            );
+            mostrarAccion('admin');
+            return;
+        }
+
+        // 2. Ya se entregaron todos los premios
+        if (e.premios_disponibles === 0) {
+            inicioEstado.innerHTML = alerta(
+                '¡La rifa terminó!',
+                `Se entregaron los ${formatoNumero.format(e.premios_total)} premios.`,
+                'info'
+            );
+            mostrarAccion('ganadores');
+            return;
+        }
+
+        // 3. Quedan premios pero ya no hay quién los gane
+        if (e.participantes_disponibles === 0) {
+            inicioEstado.innerHTML = alerta(
+                'No quedan participantes',
+                `Todos ya ganaron y aún hay ${formatoNumero.format(e.premios_disponibles)} premios. Agrega participantes en "Administrar datos".`
+            );
+            mostrarAccion('admin');
+            return;
+        }
+
+        // 4. Lista para iniciar o continuar
+        const enCurso = e.premios_entregados > 0;
+        let html = '<div class="inicio-indicadores">'
+            + indicador('bi-gift', enCurso ? e.premios_disponibles : e.premios_total, enCurso ? 'premios por entregar' : 'premios')
+            + indicador('bi-people', enCurso ? e.participantes_disponibles : e.participantes_total, enCurso ? 'participando' : 'participantes')
+            + '</div>';
+
+        if (enCurso) {
+            const pct = Math.round((e.premios_entregados / e.premios_total) * 100);
+            html += `<div class="inicio-avance" role="progressbar" aria-valuemin="0" aria-valuemax="${e.premios_total}" aria-valuenow="${e.premios_entregados}">`
+                + `<div class="inicio-avance-barra"><div class="inicio-avance-relleno" style="width:${pct}%"></div></div>`
+                + `<p class="inicio-avance-texto">${formatoNumero.format(e.premios_entregados)} de ${formatoNumero.format(e.premios_total)} premios entregados</p></div>`;
+        }
+
+        inicioEstado.innerHTML = html;
+        mostrarAccion(enCurso ? 'continuar' : 'iniciar');
+    }
+
+    ctaReintentar.addEventListener('click', () => {
+        inicioEstado.innerHTML = '<p class="inicio-cargando">Consultando premios y participantes…</p>';
+        mostrarAccion(null);
+        cargarEstado();
+    });
+
+    ctaGanadores.addEventListener('click', () => btnVerGanadores.click());
+    document.getElementById('barra-ganadores').addEventListener('click', () => btnFlotante.click());
+    document.getElementById('barra-sorteo-especial').addEventListener('click', () => modalSorteoEspecial.show());
+
+    // Espacio o Enter ejecutan la acción principal visible en la pantalla de inicio
+    document.addEventListener('keydown', (ev) => {
+        if (ev.key !== ' ' && ev.key !== 'Enter') return;
+        if (initialScreen.classList.contains('hidden')) return;
+        if (document.querySelector('.modal.show')) return;
+        if (ev.target.closest('button, a, input, textarea, select')) return; // el navegador ya lo maneja
+        const accion = [startBtn, ctaGanadores, ctaAdmin, ctaReintentar].find(b => !b.classList.contains('hidden'));
+        if (!accion) return;
+        ev.preventDefault();
+        accion.click();
+    });
+
+    // Pantalla completa
+    const btnPantallaCompleta = document.getElementById('barra-pantalla-completa');
+    const textoPantallaCompleta = document.getElementById('barra-pantalla-completa-texto');
+    if (!document.fullscreenEnabled) {
+        btnPantallaCompleta.classList.add('hidden');
+    }
+    btnPantallaCompleta.addEventListener('click', async () => {
+        try {
+            if (document.fullscreenElement) {
+                await document.exitFullscreen();
+            } else {
+                await document.documentElement.requestFullscreen();
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    });
+    document.addEventListener('fullscreenchange', () => {
+        const activa = !!document.fullscreenElement;
+        textoPantallaCompleta.textContent = activa ? 'Salir de pantalla completa' : 'Pantalla completa';
+        btnPantallaCompleta.querySelector('i').className = activa ? 'bi bi-fullscreen-exit' : 'bi bi-arrows-fullscreen';
+    });
+
+    mostrarInicio();
 });

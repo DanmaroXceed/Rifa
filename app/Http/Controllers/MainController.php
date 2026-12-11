@@ -328,6 +328,25 @@ class MainController extends Controller
         }
     }
 
+    /** Resumen para la pantalla de inicio de la rifa. */
+    public function estadoRifa()
+    {
+        $premiosUsados = Ganador::where('n_premio', '<>', 'EXTRA')->pluck('n_premio');
+        $empleadosGanadores = Ganador::pluck('numero_emp');
+
+        $premiosTotal = premio::count();
+        $premiosDisponibles = premio::whereNotIn('numero_premio', $premiosUsados)->count();
+
+        return response()->json([
+            'premios_total' => $premiosTotal,
+            'premios_disponibles' => $premiosDisponibles,
+            'premios_entregados' => $premiosTotal - $premiosDisponibles,
+            'participantes_total' => empleado::count(),
+            'participantes_disponibles' => empleado::whereNotIn('numero_emp', $empleadosGanadores)->count(),
+            'ganadores' => Ganador::count(),
+        ]);
+    }
+
     public function getPremiosDisponibles()
     {
         $premiosUsados = Ganador::pluck('n_premio')->toArray();

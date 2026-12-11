@@ -347,3 +347,333 @@ body, html {
     transform: scale(1.05);
     box-shadow: 0 6px 16px rgba(255, 215, 0, 0.6);
 }
+
+/* ======================================================================
+   Pantalla de inicio
+   Tamaños en vmin (lado corto de la pantalla) para que la composición se
+   mantenga igual en pantallas 4:3 (1024×768, 1600×1200…) y 16:9.
+   ====================================================================== */
+body {
+    font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body.en-inicio .btn-flotante-ganadores {
+    display: none;
+}
+
+.inicio {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    color: white;
+}
+
+.inicio-centro {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: clamp(0.75rem, 2.6vmin, 2.4rem);
+    padding: 4vmin 5vw;
+}
+
+.inicio-evento {
+    margin: 0;
+    color: #f1cf5f;
+    font-size: clamp(0.95rem, 2.8vmin, 2.4rem);
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.inicio-titulo {
+    margin: 0;
+    font-size: clamp(2.6rem, 11.5vmin, 10rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    background: linear-gradient(100deg, #ffffff 0%, #ffffff 40%, #ffe28a 50%, #ffffff 60%, #ffffff 100%);
+    background-size: 250% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.7));
+    animation: inicio-brillo 6s ease-in-out infinite;
+}
+
+@keyframes inicio-brillo {
+    0%, 55% { background-position: 100% 0; }
+    100%    { background-position: 0% 0; }
+}
+
+/* Indicadores (premios, participantes) y avance */
+.inicio-estado {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(0.6rem, 2vmin, 1.6rem);
+    min-height: 1em;
+}
+
+.inicio-cargando {
+    margin: 0;
+    color: #c9d1e0;
+    font-size: clamp(1rem, 2.6vmin, 2rem);
+}
+
+.inicio-indicadores {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(0.5rem, 1.8vmin, 1.5rem);
+}
+
+.inicio-indicador {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.35em 1em;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 999px;
+    background: rgba(10, 16, 30, 0.55);
+    font-size: clamp(1rem, 3.2vmin, 2.6rem);
+    white-space: nowrap;
+}
+
+.inicio-indicador i {
+    color: #f1cf5f;
+}
+
+.inicio-indicador strong {
+    font-weight: 700;
+}
+
+.inicio-avance {
+    width: min(86vw, 62vmin);
+}
+
+.inicio-avance-barra {
+    height: clamp(8px, 1.4vmin, 16px);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+}
+
+.inicio-avance-relleno {
+    height: 100%;
+    border-radius: inherit;
+    background: #f1cf5f;
+    transition: width 0.6s ease;
+}
+
+.inicio-avance-texto {
+    margin: 0.5em 0 0;
+    font-size: clamp(0.95rem, 2.5vmin, 1.9rem);
+    color: #e3e8f1;
+}
+
+/* Aviso cuando la rifa no puede iniciar */
+.inicio-alerta {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7em;
+    max-width: min(90vw, 80vmin);
+    padding: 0.8em 1.2em;
+    border: 2px solid #f0997b;
+    border-radius: 14px;
+    background: rgba(60, 20, 10, 0.75);
+    text-align: left;
+    font-size: clamp(1rem, 2.8vmin, 2.2rem);
+}
+
+.inicio-alerta.info {
+    border-color: #f1cf5f;
+    background: rgba(40, 32, 5, 0.75);
+}
+
+.inicio-alerta i {
+    color: #f5c4b3;
+    font-size: 1.4em;
+    line-height: 1;
+}
+
+.inicio-alerta.info i {
+    color: #f1cf5f;
+}
+
+.inicio-alerta strong {
+    display: block;
+}
+
+.inicio-alerta span {
+    color: #e6e9ef;
+    font-size: 0.85em;
+}
+
+/* Botón principal: grande, con texto oscuro sobre dorado (contraste ~10:1) */
+.inicio-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    min-width: min(80vw, 42vmin);
+    min-height: clamp(56px, 10vmin, 140px);
+    margin-top: clamp(0.25rem, 1vmin, 1rem);
+    padding: 0.4em 1.6em;
+    border: none;
+    border-radius: 999px;
+    background: #f1cf5f;
+    color: #1b1504;
+    font-size: clamp(1.4rem, 4.8vmin, 4rem);
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(241, 207, 95, 0.6);
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    animation: inicio-pulso 2.4s ease-out infinite;
+}
+
+.inicio-cta:hover {
+    background: #ffe28a;
+    color: #1b1504;
+    transform: scale(1.04);
+}
+
+.inicio-cta:focus-visible {
+    outline: 4px solid white;
+    outline-offset: 4px;
+}
+
+.inicio-cta:active {
+    transform: scale(0.98);
+}
+
+.inicio-cta-secundario {
+    background: rgba(10, 16, 30, 0.6);
+    color: white;
+    border: 3px solid white;
+    font-size: clamp(1.2rem, 3.8vmin, 3rem);
+    animation: none;
+}
+
+.inicio-cta-secundario:hover {
+    background: white;
+    color: #111;
+}
+
+@keyframes inicio-pulso {
+    0%   { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(241, 207, 95, 0.55); }
+    70%  { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 2.2vmin rgba(241, 207, 95, 0); }
+    100% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(241, 207, 95, 0); }
+}
+
+.inicio-atajo {
+    margin: 0;
+    color: #c9d1e0;
+    font-size: clamp(0.85rem, 2.1vmin, 1.6rem);
+}
+
+.inicio-atajo kbd {
+    display: inline-block;
+    padding: 0.1em 0.5em;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-bottom-width: 3px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-family: inherit;
+    font-size: 0.9em;
+}
+
+/* Barra inferior de opciones para quien opera la rifa */
+.inicio-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(0.5rem, 1.5vmin, 1.2rem);
+    padding: clamp(0.6rem, 1.8vmin, 1.4rem) clamp(0.75rem, 3vmin, 2.5rem);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(5, 10, 20, 0.55);
+}
+
+.inicio-barra-grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(0.5rem, 1.5vmin, 1.2rem);
+}
+
+.inicio-barra-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: clamp(44px, 6vmin, 72px);
+    padding: 0.4em 1em;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    color: white;
+    font-size: clamp(0.95rem, 2.2vmin, 1.6rem);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.inicio-barra-btn:hover {
+    background: white;
+    border-color: white;
+    color: #111;
+}
+
+.inicio-barra-btn:focus-visible {
+    outline: 3px solid #f1cf5f;
+    outline-offset: 2px;
+}
+
+/* Pantallas angostas (celular o ventana pequeña) */
+@media (max-width: 640px) {
+    .inicio-barra {
+        justify-content: center;
+    }
+
+    .inicio-barra-grupo {
+        justify-content: center;
+    }
+
+    .inicio-evento {
+        letter-spacing: 0.15em;
+    }
+
+    .inicio-indicador {
+        white-space: normal;
+    }
+}
+
+/* Pantallas muy bajas (p. ej. 1024×600): compactar */
+@media (max-height: 620px) {
+    .inicio-centro {
+        gap: 0.6rem;
+    }
+
+    .inicio-atajo {
+        display: none;
+    }
+}
+
+/* Respeta la preferencia de reducir movimiento */
+@media (prefers-reduced-motion: reduce) {
+    .inicio-titulo,
+    .inicio-cta {
+        animation: none;
+    }
+
+    .inicio-titulo {
+        background: none;
+        color: white;
+    }
+}

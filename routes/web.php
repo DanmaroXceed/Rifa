@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [MainController::class, 'menu'])->name('menu');
 Route::get('/rifa', [MainController::class, 'index'])->name('rifa');
+Route::get('/estado-rifa', [MainController::class, 'estadoRifa'])->name('rifa.estado');
 Route::get('/premios-disponibles', [MainController::class, 'getPremiosDisponibles']);
 Route::get('/empleados-disponibles', [MainController::class, 'getEmpleadosDisponibles']);
 Route::post('/registrar-ganador', [MainController::class, 'registrarGanador']);

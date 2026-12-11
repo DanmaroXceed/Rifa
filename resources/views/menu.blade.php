@@ -3,12 +3,7 @@
 @section('contenido')
 <link href="{{ asset('css/menu.css') }}" rel="stylesheet">
 
-<div class="video-container">
-    <video autoplay muted loop id="background-video">
-        <source src="{{ asset('background.mp4') }}" type="video/mp4">
-        Tu navegador no soporta el formato de video.
-    </video>
-</div>
+@include('components.fondo')
 
 <div class="menu-container">
     <h1 class="menu-title">MENÚ PRINCIPAL</h1>
