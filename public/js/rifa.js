@@ -34,6 +34,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function cargarPremios() {
         ocultarInicio();
+
+        // Selector nuevo (escenario + tablero); si no está activo, se usa la cuadrícula clásica
+        if (window.SelectorPremios) {
+            try {
+                const quedan = await window.SelectorPremios.mostrar();
+                if (!quedan) mostrarFinRifa();
+            } catch (e) {
+                console.error(e);
+                alert('Error al cargar premios.');
+                mostrarInicio();
+            }
+            return;
+        }
+
         try {
             const res = await fetch('/premios-disponibles');
             const premios = await res.json();
@@ -58,15 +72,20 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    premiosContainer?.addEventListener('click', async (e) => {
+    premiosContainer?.addEventListener('click', (e) => {
         const card = e.target.closest('.premio-card');
-        if (!card || animacionActiva) return;
-
-        premioSeleccionado = {
+        if (!card) return;
+        rifarPremio({
             id: card.dataset.id,
             nombre: card.dataset.nombre,
             numero: card.dataset.num
-        };
+        });
+    });
+
+    // Rifa el premio elegido (desde la cuadrícula clásica o desde el selector nuevo)
+    async function rifarPremio(premio) {
+        if (animacionActiva) return;
+        premioSeleccionado = premio;
 
         premioActivoNombre.textContent = `Premio: #${premioSeleccionado.numero} - ${premioSeleccionado.nombre}`;
 
@@ -83,11 +102,12 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         premiosScreen.classList.add('hidden');
+        window.SelectorPremios?.ocultar();
         ruletaScreen.classList.remove('hidden');
         ganadorFinal.classList.add('hidden');
         nombreAnimacion.textContent = 'Preparando...';
         setTimeout(iniciarRuleta, 500);
-    });
+    }
 
     function iniciarRuleta() {
         if (animacionActiva) return;
@@ -166,6 +186,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Fin de rifa
     function mostrarFinRifa() {
         ocultarInicio();
+        window.SelectorPremios?.ocultar();
         premiosScreen.classList.add('hidden');
         ruletaScreen.classList.add('hidden');
         finRifaScreen.classList.remove('hidden');
@@ -379,6 +400,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const formatoNumero = new Intl.NumberFormat('es-MX');
 
     function mostrarInicio() {
+        window.SelectorPremios?.ocultar();
         initialScreen.classList.remove('hidden');
         document.body.classList.add('en-inicio');
         cargarEstado();
@@ -532,6 +554,15 @@ document.addEventListener('DOMContentLoaded', function () {
         const activa = !!document.fullscreenElement;
         textoPantallaCompleta.textContent = activa ? 'Salir de pantalla completa' : 'Pantalla completa';
         btnPantallaCompleta.querySelector('i').className = activa ? 'bi bi-fullscreen-exit' : 'bi bi-arrows-fullscreen';
+    });
+
+    // Acciones que usa el selector nuevo de premios (si está activo)
+    window.SelectorPremios?.configurar({
+        rifar: rifarPremio,
+        inicio: mostrarInicio,
+        ganadores: () => btnFlotante.click(),
+        sorteoEspecial: () => modalSorteoEspecial.show(),
+        pantallaCompleta: () => btnPantallaCompleta.click(),
     });
 
     mostrarInicio();

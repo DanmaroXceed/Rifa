@@ -166,5 +166,8 @@
 <script>
     window.csrfToken = "{{ csrf_token() }}";
 </script>
+@if (config('app.selector_premios') !== 'clasico')
+    @include('components.selector-premios')
+@endif
 <script src="{{ asset('js/rifa.js') }}?v={{ filemtime(public_path('js/rifa.js')) }}"></script>
 @endsection

@@ -1,0 +1,522 @@
+/* =========================================================
+   Selector de premios: escenario (un premio a la vez) + tablero
+   Tamaños con --sp-u (1 % del lado corto): igual en 4:3 y 16:9.
+   ========================================================= */
+.sp {
+    --sp-u: 1vmin;
+    --sp-oro: #f1cf5f;
+    --sp-oro2: #ffe28a;
+    --sp-tinta: #1b1504;
+    --sp-panel: rgba(15, 20, 35, 0.74);
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    color: white;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Botones flotantes antiguos: aquí ya están en la barra inferior */
+body.en-selector .btn-flotante-ganadores {
+    display: none;
+}
+
+.sp-cuerpo {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--sp-u) * 2.2);
+    padding: calc(var(--sp-u) * 8) calc(var(--sp-u) * 3) calc(var(--sp-u) * 2);
+}
+
+.sp-encabezado {
+    text-align: center;
+}
+
+.sp-evento {
+    margin: 0;
+    color: var(--sp-oro);
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-size: max(0.75rem, calc(var(--sp-u) * 1.9));
+}
+
+.sp-titulo {
+    margin: 0.1em 0 0;
+    font-weight: 800;
+    line-height: 1.05;
+    font-size: max(1.6rem, calc(var(--sp-u) * 5.6));
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+.sp-avance {
+    margin: calc(var(--sp-u) * 0.8) 0 0;
+    font-size: max(0.85rem, calc(var(--sp-u) * 2.1));
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.sp-avance strong,
+.sp-todos-cab strong {
+    color: var(--sp-oro);
+}
+
+/* ---------- Botones ---------- */
+.sp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    min-height: max(40px, calc(var(--sp-u) * 6));
+    padding: 0.4em 1.1em;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    font-size: max(0.9rem, calc(var(--sp-u) * 2.2));
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.sp-btn:hover {
+    background: white;
+    color: #111;
+}
+
+.sp-btn:focus-visible,
+.sp-chip:focus-visible,
+.sp-num:focus-visible {
+    outline: 3px solid var(--sp-oro);
+    outline-offset: 2px;
+}
+
+.sp-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    background: transparent;
+    color: white;
+}
+
+.sp-btn-oro {
+    background: var(--sp-oro);
+    border-color: var(--sp-oro);
+    color: var(--sp-tinta);
+    font-weight: 800;
+}
+
+.sp-btn-oro:hover {
+    background: var(--sp-oro2);
+    border-color: var(--sp-oro2);
+    color: var(--sp-tinta);
+    box-shadow: 0 0 26px rgba(241, 207, 95, 0.55);
+}
+
+.sp-btn-xl {
+    min-height: max(56px, calc(var(--sp-u) * 10));
+    padding: 0.3em 1.4em;
+    font-size: max(1.2rem, calc(var(--sp-u) * 4));
+}
+
+.sp kbd {
+    font: inherit;
+    font-size: 0.8em;
+    padding: 0.05em 0.45em;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+}
+
+/* ---------- Escenario ---------- */
+.sp-centro {
+    flex: 1;
+    min-height: 0;
+    width: min(94vw, calc(var(--sp-u) * 130));
+    display: flex;
+    align-items: center;
+    gap: calc(var(--sp-u) * 2);
+}
+
+.sp-flecha {
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 0.2em;
+    min-height: calc(var(--sp-u) * 16);
+    padding: 0.5em 0.9em;
+    border-radius: 18px;
+    font-size: max(0.8rem, calc(var(--sp-u) * 1.9));
+}
+
+.sp-flecha i {
+    font-size: 1.8em;
+}
+
+.sp-tarjeta {
+    position: relative;
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--sp-u) * 1.6);
+    padding: calc(var(--sp-u) * 3);
+    text-align: center;
+    border-radius: 24px;
+    background: radial-gradient(ellipse at top, rgba(241, 207, 95, 0.16), transparent 60%), var(--sp-panel);
+    border: 2px solid rgba(241, 207, 95, 0.55);
+    box-shadow: 0 0 60px rgba(241, 207, 95, 0.12);
+}
+
+.sp-tarjeta.cambio {
+    animation: sp-aparecer 0.35s ease;
+}
+
+@keyframes sp-aparecer {
+    from { opacity: 0.2; transform: scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+.sp-icono {
+    color: var(--sp-oro);
+    font-size: max(3rem, calc(var(--sp-u) * 13));
+    line-height: 1;
+    filter: drop-shadow(0 0 22px rgba(241, 207, 95, 0.4));
+}
+
+.sp-numero {
+    margin: 0;
+    color: var(--sp-oro);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    font-size: max(1rem, calc(var(--sp-u) * 3));
+}
+
+.sp-nombre {
+    margin: 0;
+    max-width: 22ch;
+    font-weight: 800;
+    line-height: 1.08;
+    font-size: max(1.6rem, calc(var(--sp-u) * 6.5));
+    overflow-wrap: anywhere;
+}
+
+.sp-cantidad {
+    margin: 0;
+    min-height: 1.2em;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: max(0.85rem, calc(var(--sp-u) * 2));
+}
+
+.sp-atajo {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: max(0.75rem, calc(var(--sp-u) * 1.7));
+}
+
+.sp-mayor {
+    position: absolute;
+    top: calc(var(--sp-u) * 2);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.2em 0.9em;
+    border-radius: 999px;
+    background: var(--sp-oro);
+    color: var(--sp-tinta);
+    font-weight: 800;
+    font-size: max(0.8rem, calc(var(--sp-u) * 1.9));
+    white-space: nowrap;
+}
+
+.sp-tarjeta.es-mayor {
+    border-color: var(--sp-oro);
+    box-shadow: 0 0 80px rgba(241, 207, 95, 0.3);
+}
+
+/* ---------- Próximos premios ---------- */
+.sp-proximos {
+    width: min(94vw, calc(var(--sp-u) * 130));
+    display: flex;
+    align-items: center;
+    gap: calc(var(--sp-u) * 1.2);
+}
+
+.sp-proximos > span {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: max(0.8rem, calc(var(--sp-u) * 1.8));
+    white-space: nowrap;
+}
+
+.sp-chips {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: calc(var(--sp-u) * 1);
+    overflow: hidden;
+}
+
+.sp-chip {
+    flex: 0 0 auto;
+    max-width: 34ch;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.35em 0.9em;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    background: var(--sp-panel);
+    color: white;
+    font: inherit;
+    font-size: max(0.8rem, calc(var(--sp-u) * 1.8));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.sp-chip b {
+    color: var(--sp-oro);
+}
+
+.sp-chip:hover {
+    border-color: var(--sp-oro);
+}
+
+/* ---------- Tablero (Ver todos) ---------- */
+.sp-todos {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 8, 18, 0.72);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.sp-todos.abierto {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0s;
+}
+
+.sp-todos-caja {
+    width: min(96vw, calc(var(--sp-u) * 150));
+    height: min(92vh, calc(var(--sp-u) * 92));
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--sp-u) * 1.6);
+    padding: calc(var(--sp-u) * 2.6);
+    border-radius: 22px;
+    background: rgba(13, 18, 32, 0.97);
+    border: 2px solid rgba(241, 207, 95, 0.5);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    transform: translateY(16px) scale(0.98);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sp-todos.abierto .sp-todos-caja {
+    transform: none;
+}
+
+.sp-todos-cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--sp-u) * 2);
+}
+
+.sp-todos-cab h2 {
+    margin: 0;
+    font-weight: 800;
+    font-size: max(1.2rem, calc(var(--sp-u) * 3.6));
+}
+
+.sp-todos-cab p {
+    margin: 0.15em 0 0;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: max(0.8rem, calc(var(--sp-u) * 1.8));
+}
+
+.sp-todos-cuerpo {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: calc(var(--sp-u) * 2.2);
+}
+
+.sp-tablero {
+    flex: 1 1 64%;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--sp-columnas, 12), 1fr);
+    grid-auto-rows: 1fr;
+    gap: calc(var(--sp-u) * 0.7);
+}
+
+.sp-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    background: rgba(34, 44, 70, 0.92);
+    color: white;
+    font: inherit;
+    font-weight: 800;
+    font-size: max(0.7rem, calc(var(--sp-u) * var(--sp-num-tam, 2.1)));
+    cursor: pointer;
+    transition: background-color 0.15s, transform 0.15s;
+}
+
+.sp-num:hover {
+    background: #5a4d22;
+    transform: scale(1.06);
+}
+
+.sp-num.mayor {
+    border-color: var(--sp-oro);
+}
+
+.sp-num.entregado {
+    background: rgba(8, 11, 20, 0.9);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.22);
+    text-decoration: line-through;
+    cursor: default;
+    transform: none;
+}
+
+.sp-num.sel {
+    background: var(--sp-oro);
+    border-color: var(--sp-oro);
+    color: var(--sp-tinta);
+    box-shadow: 0 0 18px rgba(241, 207, 95, 0.6);
+}
+
+.sp-num.actual {
+    outline: 3px solid var(--sp-oro);
+    outline-offset: 1px;
+}
+
+.sp-detalle {
+    position: relative;
+    flex: 0 0 36%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--sp-u) * 1.6);
+    padding: calc(var(--sp-u) * 3);
+    text-align: center;
+    border-radius: 22px;
+    background: var(--sp-panel);
+    border: 2px solid rgba(241, 207, 95, 0.5);
+}
+
+.sp-detalle .sp-icono {
+    font-size: max(2.4rem, calc(var(--sp-u) * 9));
+}
+
+.sp-detalle .sp-nombre {
+    font-size: max(1.1rem, calc(var(--sp-u) * 3));
+}
+
+.sp-detalle .sp-btn-xl {
+    font-size: max(1.1rem, calc(var(--sp-u) * 3.2));
+}
+
+.sp-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--sp-u) * 2.4);
+    color: rgba(255, 255, 255, 0.75);
+    font-size: max(0.75rem, calc(var(--sp-u) * 1.7));
+}
+
+.sp-leyenda i {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.35em;
+    border-radius: 4px;
+    vertical-align: -0.12em;
+}
+
+.sp-ley-disponible { background: rgba(34, 44, 70, 0.92); border: 1px solid rgba(255, 255, 255, 0.4); }
+.sp-ley-entregado { background: rgba(8, 11, 20, 0.9); border: 1px solid rgba(255, 255, 255, 0.15); }
+.sp-ley-elegido { background: var(--sp-oro); }
+.sp-ley-actual { outline: 2px solid var(--sp-oro); }
+
+/* ---------- Pantallas verticales o angostas ---------- */
+@media (max-aspect-ratio: 1/1) {
+    .sp-todos-cuerpo {
+        flex-direction: column;
+    }
+
+    .sp-tablero {
+        --sp-columnas: 10;
+    }
+
+    .sp-detalle {
+        flex: 0 0 auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .sp-evento {
+        letter-spacing: 0.15em;
+    }
+
+    .sp-centro {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .sp-tarjeta {
+        order: -1;
+        flex-basis: 100%;
+    }
+
+    .sp-flecha {
+        flex-direction: row;
+        min-height: 44px;
+    }
+
+    .sp-proximos > span,
+    .sp-chips {
+        display: none;
+    }
+
+    .sp-proximos {
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sp-tarjeta.cambio {
+        animation: none;
+    }
+
+    .sp-todos,
+    .sp-todos-caja,
+    .sp-num {
+        transition: none;
+    }
+}

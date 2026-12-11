@@ -7,6 +7,7 @@ use App\Models\premio;
 use App\Models\resultado;
 use App\Models\Ganador;
 use App\Models\GanadorAnterior;
+use App\Support\IconoPremio;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\QueryException;
@@ -178,6 +179,8 @@ class MainController extends Controller
             ->map(fn ($p) => [
                 'numero_premio' => $p->numero_premio,
                 'premio' => $p->premio,
+                'icono' => IconoPremio::para($p->premio)['icono'],
+                'categoria' => IconoPremio::para($p->premio)['categoria'],
                 'ganador' => $asignados->get($p->numero_premio),
             ]);
 
@@ -521,6 +524,25 @@ class MainController extends Controller
         return Premio::select('id', 'numero_premio', 'premio', 'pm', 'pdi')
             ->whereNotIn('numero_premio', $premiosUsados)
             ->get();
+    }
+
+    /** Todos los premios con su estado, para el tablero del selector de premios. */
+    public function getPremiosTablero()
+    {
+        $entregados = Ganador::where('n_premio', '<>', 'EXTRA')->pluck('n_premio')->flip();
+
+        return premio::select('id', 'numero_premio', 'premio', 'pm', 'pdi')
+            ->get()
+            ->sortBy(fn ($p) => (int) $p->numero_premio)
+            ->values()
+            ->map(fn ($p) => [
+                'id' => $p->id,
+                'numero' => $p->numero_premio,
+                'premio' => $p->premio,
+                'mayor' => (bool) $p->pm,
+                'icono' => IconoPremio::para($p->premio)['icono'],
+                'entregado' => $entregados->has($p->numero_premio),
+            ]);
     }
 
     public function getEmpleadosDisponibles()

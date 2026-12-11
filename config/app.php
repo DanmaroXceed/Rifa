@@ -129,4 +129,7 @@ return [
     */
     'admin_password' => env('ADMIN_PASSWORD', ''),
 
+    // Pantalla para elegir el premio: 'nuevo' (escenario + tablero) o 'clasico' (cuadrícula anterior)
+    'selector_premios' => env('RIFA_SELECTOR_PREMIOS', 'nuevo'),
+
 ];

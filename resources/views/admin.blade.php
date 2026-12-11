@@ -188,6 +188,10 @@
                 columnas: [
                     { title: 'No.', data: 'numero_premio', type: 'num' },
                     { title: 'Premio', data: 'premio' },
+                    { title: 'Icono', data: 'categoria',
+                      render: (c, type, p) => type === 'display'
+                          ? `<i class="bi ${escapar(p.icono)} text-warning me-1"></i>${escapar(c)}`
+                          : c },
                     { title: 'Ganador', data: 'ganador',
                       render: (g, type) => type === 'display'
                           ? (g ? `<span class="text-warning">${escapar(g)}</span>` : '<span class="badge bg-success">Disponible</span>')
