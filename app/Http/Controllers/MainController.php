@@ -569,6 +569,20 @@ class MainController extends Controller
             ], 422);
         }
 
+        // Evita registros dobles (doble clic, dos pantallas abiertas…)
+        if (Ganador::where('numero_emp', $request->numero_emp)->exists()) {
+            return response()->json([
+                'success' => false,
+                'status' => "El empleado {$request->numero_emp} ya ganó en esta rifa.",
+            ], 422);
+        }
+        if ($request->n_premio !== 'EXTRA' && Ganador::where('n_premio', $request->n_premio)->exists()) {
+            return response()->json([
+                'success' => false,
+                'status' => "El premio #{$request->n_premio} ya fue entregado.",
+            ], 422);
+        }
+
         Ganador::create($request->only(['numero_emp', 'nombre', 'area', 'n_premio', 'premio']));
 
         return response()->json(['success' => true]);
@@ -578,8 +592,61 @@ class MainController extends Controller
     {
         $ganadores = Ganador::select('nombre', 'area', 'n_premio', 'premio')
             ->orderBy('created_at', 'asc')
-            ->get();
+            ->orderBy('id', 'asc')
+            ->get()
+            ->map(fn ($g) => [
+                'nombre' => $g->nombre,
+                'area' => $g->area,
+                'n_premio' => $g->n_premio,
+                'premio' => $g->premio,
+                'icono' => $g->n_premio === 'EXTRA' ? 'bi-star-fill' : IconoPremio::para($g->premio)['icono'],
+            ]);
         return response()->json($ganadores);
+    }
+
+    /** Vista previa del icono que recibirá un premio según su nombre. */
+    public function iconoPremio(Request $request)
+    {
+        return response()->json(IconoPremio::para(mb_substr((string) $request->query('nombre', ''), 0, 150)));
+    }
+
+    /** Agrega un premio suelto durante la rifa (sin reemplazar la lista). */
+    public function agregarPremio(Request $request)
+    {
+        $nombre = trim((string) $request->input('premio', ''));
+        $numero = trim((string) $request->input('numero', ''));
+
+        $errores = [];
+        if ($nombre === '') {
+            $errores[] = 'Escribe el nombre del premio.';
+        } elseif (mb_strlen($nombre) > 150) {
+            $errores[] = 'El nombre del premio excede 150 caracteres.';
+        }
+        if ($numero !== '' && mb_strlen($numero) > 5) {
+            $errores[] = 'El número de premio excede 5 caracteres.';
+        } elseif ($numero !== '' && premio::where('numero_premio', $numero)->exists()) {
+            $errores[] = "Ya existe un premio con el número $numero.";
+        }
+        if ($errores) {
+            return response()->json(['success' => false, 'status' => implode(' ', $errores)], 422);
+        }
+
+        if ($numero === '') {
+            $numero = (string) (premio::pluck('numero_premio')->map(fn ($n) => (int) $n)->max() + 1);
+        }
+
+        $nuevo = premio::create([
+            'numero_premio' => $numero,
+            'premio' => $nombre,
+            'pm' => $request->boolean('mayor'),
+            'pdi' => false,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'status' => "Se agregó el premio #$numero: $nombre.",
+            'premio' => ['id' => $nuevo->id, 'numero' => $numero, 'premio' => $nombre],
+        ]);
     }
 
     public function sorteoExtraoficial(Request $request)

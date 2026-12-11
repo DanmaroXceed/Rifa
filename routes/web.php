@@ -13,6 +13,7 @@ Route::get('/empleados-disponibles', [MainController::class, 'getEmpleadosDispon
 Route::post('/registrar-ganador', [MainController::class, 'registrarGanador']);
 Route::post('/sorteo-extraoficial', [MainController::class, 'sorteoExtraoficial']);
 Route::get('/ganadores', [MainController::class, 'getGanadores']);
+Route::get('/premios/icono', [MainController::class, 'iconoPremio']);
 
 Route::post('/resultados', [MainController::class, 'store']);
 
@@ -26,6 +27,7 @@ Route::get('/admin/lista/ganadores-anteriores', [MainController::class, 'listaGa
 Route::middleware(VerificarClaveAdmin::class)->group(function () {
     Route::post('/admin/empleados', [MainController::class, 'uploadEmpleados'])->name('admin.upload.empleados');
     Route::post('/admin/premios', [MainController::class, 'uploadPremios'])->name('admin.upload.premios');
+    Route::post('/admin/premios/agregar', [MainController::class, 'agregarPremio'])->name('admin.premios.agregar');
     Route::post('/admin/ganadores-anteriores', [MainController::class, 'uploadGanadoresAnteriores'])->name('admin.upload.anteriores');
     Route::post('/admin/vaciar/{lista}', [MainController::class, 'vaciarLista'])
         ->whereIn('lista', ['empleados', 'premios', 'anteriores'])

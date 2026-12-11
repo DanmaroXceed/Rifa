@@ -1,7 +1,8 @@
 /*
  * Selector de premios: escenario (un premio a la vez) + tablero con todos los números.
  * Lo usa rifa.js cuando existe window.SelectorPremios (RIFA_SELECTOR_PREMIOS=nuevo).
- * rifa.js le entrega las acciones con SelectorPremios.configurar({...}).
+ * rifa.js le entrega la acción de rifar con SelectorPremios.configurar({ rifar }).
+ * Los botones de la barra inferior (data-rifa-accion) los maneja rifa.js.
  */
 window.SelectorPremios = (function () {
     const $ = id => document.getElementById(id);
@@ -114,7 +115,7 @@ window.SelectorPremios = (function () {
         ocupado = true;
         $('sp-rifar').disabled = true;
         try {
-            await acciones.rifar({ id: p.id, numero: p.numero, nombre: p.premio });
+            await acciones.rifar({ id: p.id, numero: p.numero, nombre: p.premio, icono: p.icono });
         } finally {
             ocupado = false;
             $('sp-rifar').disabled = false;
@@ -149,11 +150,6 @@ window.SelectorPremios = (function () {
         $('sp-rifar').focus();
     });
 
-    $('sp-barra-inicio').addEventListener('click', () => acciones.inicio?.());
-    $('sp-barra-ganadores').addEventListener('click', () => acciones.ganadores?.());
-    $('sp-barra-especial').addEventListener('click', () => acciones.sorteoEspecial?.());
-    $('sp-barra-pantalla').addEventListener('click', () => acciones.pantallaCompleta?.());
-
     document.addEventListener('keydown', e => {
         if (raiz.classList.contains('hidden') || document.querySelector('.modal.show')) return;
         if (tableroAbierto()) {
@@ -174,7 +170,7 @@ window.SelectorPremios = (function () {
         },
 
         /** Carga los premios y muestra el escenario. Devuelve cuántos quedan por entregar. */
-        async mostrar() {
+        async mostrar(enfocar = null) {
             const res = await fetch('/premios-tablero', { headers: { Accept: 'application/json' } });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const numeroPrevio = disponibles[indice]?.numero;
@@ -184,7 +180,8 @@ window.SelectorPremios = (function () {
 
             // Conserva el premio en pantalla si sigue disponible; si ya se entregó,
             // queda el que seguía (mismo lugar en la lista)
-            const previo = disponibles.findIndex(p => p.numero === numeroPrevio);
+            const buscado = enfocar !== null ? disponibles.findIndex(p => p.numero === String(enfocar)) : -1;
+            const previo = buscado >= 0 ? buscado : disponibles.findIndex(p => p.numero === numeroPrevio);
             indice = Math.max(0, Math.min(previo >= 0 ? previo : indice, disponibles.length - 1));
 
             const avance = `${formato.format(disponibles.length)} de ${formato.format(todos.length)}`;
@@ -197,6 +194,10 @@ window.SelectorPremios = (function () {
             document.body.classList.add('en-selector');
             $('sp-rifar').focus();
             return disponibles.length;
+        },
+
+        visible() {
+            return !raiz.classList.contains('hidden');
         },
 
         ocultar() {

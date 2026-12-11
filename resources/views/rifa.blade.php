@@ -2,6 +2,7 @@
 
 @section('contenido')
 <link href="{{ asset('css/rifa.css') }}?v={{ filemtime(public_path('css/rifa.css')) }}" rel="stylesheet">
+<link href="{{ asset('css/rifa-escenas.css') }}?v={{ filemtime(public_path('css/rifa-escenas.css')) }}" rel="stylesheet">
 
 @include('components.fondo')
 
@@ -41,125 +42,192 @@
         <a class="inicio-barra-btn" href="{{ route('menu') }}">
             <i class="bi bi-arrow-left" aria-hidden="true"></i><span>Menú</span>
         </a>
-        <div class="inicio-barra-grupo">
-            <button type="button" class="inicio-barra-btn" id="barra-ganadores">
-                <i class="bi bi-trophy" aria-hidden="true"></i><span id="barra-ganadores-texto">Ganadores</span>
-            </button>
-            <button type="button" class="inicio-barra-btn" id="barra-sorteo-especial">
-                <i class="bi bi-star" aria-hidden="true"></i><span>Sorteo especial</span>
-            </button>
-            <button type="button" class="inicio-barra-btn" id="barra-pantalla-completa">
-                <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><span id="barra-pantalla-completa-texto">Pantalla completa</span>
-            </button>
-        </div>
+        @include('components.rifa-barra-grupo')
     </nav>
 </div>
 
-<div class="content-overlay hidden" id="premios-screen">
+{{-- Selector clásico (RIFA_SELECTOR_PREMIOS=clasico) --}}
+<div class="content-overlay rf-con-barra hidden" id="premios-screen">
     <h2 class="section-title">Selecciona un premio para rifar</h2>
     <div id="premios-container" class="premios-grid"></div>
 </div>
 
-<div class="content-overlay hidden" id="ruleta-screen">
-    <div class="premio-activo-header">
-        <h3 id="premio-activo-nombre" class="premio-activo-title">Premio: Cargando...</h3>
-    </div>
-    <div class="ruleta-container">
-        <div id="nombre-animacion" class="nombre-animacion">Preparando...</div>
-    </div>
-    <div id="ganador-final-container" class="ganador-final hidden">
-        <h2>🎉 ¡Ganador!</h2>
-        <p class="ganador-nombre" id="ganador-nombre"></p>
-        <p class="ganador-area" id="ganador-area"></p>
-        <p class="ganador-premio" id="ganador-premio"></p>
-        <button id="btn-continuar" class="btn-start">Continuar</button>
-    </div>
-</div>
+{{-- Sorteo: carrete de nombres y, al detenerse, el recuadro del ganador --}}
+<section class="rf-pantalla rf-con-barra hidden" id="ruleta-screen" aria-live="polite">
+    <header class="rf-encabezado">
+        <p class="rf-evento">Posada Fiscalía {{ now()->year }}</p>
+        <div class="rf-premio-activo">
+            <i id="premio-activo-icono" class="bi bi-gift" aria-hidden="true"></i>
+            <span id="premio-activo-numero" class="rf-premio-activo-num">PREMIO</span>
+            <strong id="premio-activo-nombre">Cargando…</strong>
+        </div>
+    </header>
 
-<div class="content-overlay hidden" id="fin-rifa-screen">
-    <h2>🎁 ¡Rifa finalizada!</h2>
-    <p>Todos los premios han sido asignados.</p>
-    <button id="btn-ver-ganadores" class="btn-start">Ver Ganadores</button>
-</div>
-
-<!-- Pantalla de ganadores -->
-<div class="content-overlay hidden" id="ganadores-screen">
-    <h2 class="section-title">🏆 Ganadores de la Rifa {{ now()->year }}</h2>
-    <div id="lista-ganadores" class="ganadores-grid">
-        <!-- Se llenará con JS -->
+    <div class="rf-escenario" id="rf-escenario">
+        <p class="rf-sorteando" id="rf-sorteando">Sorteando entre <strong id="rf-participantes">…</strong> participantes</p>
+        <div class="rf-carrete" aria-hidden="true">
+            <div class="rf-tira" id="rf-tira"></div>
+            <div class="rf-ventana"></div>
+        </div>
     </div>
-    <button id="btn-volver-inicio" class="btn-start">Volver al Inicio</button>
-</div>
 
-<!-- Botón flotante: Ver Ganadores -->
-<button id="btn-flotante-ganadores" class="btn-flotante-ganadores"style="bottom: 20px;">
-    👑
-</button>
-<!-- Botón flotante 2: sorteo especial. -->
-<button id="btn-flotante-extraoficial" class="btn-flotante-ganadores" style="bottom: 84px;" data-bs-toggle="modal" data-bs-target="#modalSorteoEspecial">
-    ⚙️
-</button>
+    <article class="rf-ganador hidden" id="ganador-final-container">
+        <div class="rf-ganador-trofeo"><i class="bi bi-trophy-fill" aria-hidden="true"></i></div>
+        <p class="rf-ganador-felicidades">¡Felicidades!</p>
+        <h2 class="rf-ganador-nombre" id="ganador-nombre"></h2>
+        <p class="rf-ganador-datos">
+            <span id="ganador-area"></span>
+            <span id="ganador-numero" class="rf-ganador-emp"></span>
+        </p>
+        <div class="rf-ganador-premio">
+            <i id="ganador-premio-icono" class="bi bi-gift" aria-hidden="true"></i>
+            <div>
+                <small id="ganador-premio-num"></small>
+                <strong id="ganador-premio"></strong>
+            </div>
+        </div>
+        <button id="btn-continuar" class="rf-btn rf-btn-oro rf-btn-xl" type="button">
+            <i class="bi bi-arrow-right-circle-fill" aria-hidden="true"></i><span>Siguiente premio</span>
+        </button>
+        <p class="rf-atajo"><kbd>Enter</kbd> siguiente premio</p>
+    </article>
+</section>
 
-<!-- Modal de Ganadores (Bootstrap 5) -->
-<div class="modal fade" id="modalGanadores" tabindex="-1" aria-labelledby="modalGanadoresLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable modal-md">
-    <div class="modal-content" style="background: #0b1a2d; color: white; border: 1px solid #1e3a5f;">
-      <div class="modal-header" style="background: #0d253f; border-bottom: 1px solid #1e3a5f; padding: 1rem 1.25rem;">
-        <h5 class="modal-title" id="modalGanadoresLabel" style="color: #FFD700; font-weight: 700; letter-spacing: 0.5px;">
-          🏆 Ganadores
-        </h5>
-        <button type="button" class="btn-close" 
-                data-bs-dismiss="modal" 
-                aria-label="Cerrar"
-                style="color: white; opacity: 0.8; margin-top: -4px;">
+{{-- Todos los premios entregados --}}
+<section class="rf-pantalla rf-con-barra hidden" id="fin-rifa-screen">
+    <div class="rf-fin">
+        <div class="rf-ganador-trofeo rf-fin-trofeo"><i class="bi bi-trophy-fill" aria-hidden="true"></i></div>
+        <p class="rf-evento">Posada Fiscalía {{ now()->year }}</p>
+        <h2 class="rf-titulo">¡Rifa terminada!</h2>
+        <p class="rf-texto" id="fin-rifa-texto">Se entregaron todos los premios.</p>
+        <div class="rf-acciones">
+            <button id="btn-ver-ganadores" class="rf-btn rf-btn-oro rf-btn-xl" type="button">
+                <i class="bi bi-trophy-fill" aria-hidden="true"></i><span>Ver ganadores</span>
+            </button>
+            <a class="rf-btn rf-btn-grande" href="{{ route('admin.ganadores.descargar') }}">
+                <i class="bi bi-download" aria-hidden="true"></i><span>Descargar lista</span>
+            </a>
+        </div>
+        <p class="rf-texto rf-texto-chico">¿Llegó otro premio? Agrégalo con <strong>Nuevo premio</strong> y la rifa continúa.</p>
+    </div>
+</section>
+
+{{-- Lista completa de ganadores --}}
+<section class="rf-pantalla rf-con-barra hidden" id="ganadores-screen">
+    <header class="rf-encabezado">
+        <p class="rf-evento">Posada Fiscalía {{ now()->year }}</p>
+        <h2 class="rf-titulo rf-titulo-chico">Ganadores</h2>
+        <p class="rf-texto" id="ganadores-resumen"></p>
+    </header>
+    <div id="lista-ganadores" class="rf-ganadores-lista"></div>
+    <button id="btn-volver-inicio" class="rf-btn rf-btn-oro" type="button">
+        <i class="bi bi-house-fill" aria-hidden="true"></i><span>Volver al inicio</span>
+    </button>
+</section>
+
+{{-- Barra para las pantallas de sorteo, final y ganadores (inicio y selector tienen la suya) --}}
+<nav class="inicio-barra rf-barra" id="rf-barra" aria-label="Opciones">
+    <button type="button" class="inicio-barra-btn" data-rifa-accion="inicio">
+        <i class="bi bi-house" aria-hidden="true"></i><span>Inicio</span>
+    </button>
+    @include('components.rifa-barra-grupo')
+</nav>
+
+<canvas id="rf-confeti" class="rf-confeti" aria-hidden="true"></canvas>
+
+{{-- Modal: ganadores --}}
+<div class="modal fade rf-modal" id="modalGanadores" tabindex="-1" aria-labelledby="modalGanadoresLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalGanadoresLabel"><i class="bi bi-trophy-fill" aria-hidden="true"></i> Ganadores</h2>
+        <button type="button" class="rf-btn rf-btn-chico" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span>
         </button>
       </div>
-      <div class="modal-body text-white" id="lista-ganadores-modal" style="padding: 1.25rem;">
-        <p class="text-center text-muted">Cargando...</p>
+      <div class="modal-body" id="lista-ganadores-modal">
+        <p class="rf-texto">Cargando…</p>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Modal: Sorteo Especial -->
-<div class="modal fade" id="modalSorteoEspecial" tabindex="-1" aria-labelledby="modalSorteoEspecialLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable modal-md">
-    <div class="modal-content" style="background: #0b1a2d; color: white; border: 1px solid #1e3a5f;">
-      <div class="modal-header" style="background: #0d253f; border-bottom: 1px solid #1e3a5f; padding: 1rem 1.25rem;">
-        <h3 id="modalSorteoEspecialLabel" class="modal-title" style="color: #FFD700; font-weight: 700; letter-spacing: 0.5px;">
-          Sorteo Especial
-        </h3>
-        <button type="button" class="btn-close" 
-                data-bs-dismiss="modal" 
-                aria-label="Cerrar"
-                style="color: white; opacity: 0.8; margin-top: -4px;">
+{{-- Modal: sorteo especial --}}
+<div class="modal fade rf-modal" id="modalSorteoEspecial" tabindex="-1" aria-labelledby="modalSorteoEspecialLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalSorteoEspecialLabel" class="modal-title"><i class="bi bi-star-fill" aria-hidden="true"></i> Sorteo especial</h2>
+        <button type="button" class="rf-btn rf-btn-chico" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span>
         </button>
       </div>
-      <div class="modal-body text-center" style="padding: 1.25rem;">
-        <!-- Vista inicial del modal -->
-        <div id="sorteo-especial-inicio">
-            <p class="mb-4 opacity-80" style="color: white;">Se rifará un premio especial entre los participantes restantes.</p>
-            <button id="btn-iniciar-sorteo-especial" class="btn btn-warning btn-lg px-5 fw-bold" style="background-color: #FFD700; border-color: #FFD700; color: #0b1a2d;">
-              Iniciar
+      <div class="modal-body text-center">
+        <div id="sorteo-especial-inicio" class="rf-modal-centro">
+            <p class="rf-texto">Se rifará un premio especial entre los participantes que aún no han ganado.</p>
+            <button id="btn-iniciar-sorteo-especial" class="rf-btn rf-btn-oro rf-btn-xl" type="button">
+                <i class="bi bi-play-fill" aria-hidden="true"></i><span>Iniciar sorteo</span>
             </button>
         </div>
 
-        <!-- Vista de la ruleta -->
         <div id="sorteo-especial-ruleta" class="hidden">
-            <div class="ruleta-container">
-                <div id="nombre-animacion-especial" class="nombre-animacion" style="font-size: 2rem; min-height: 80px;">Preparando...</div>
+            <div class="rf-carrete rf-carrete-chico" aria-hidden="true">
+                <div class="rf-tira" id="rf-tira-especial"></div>
+                <div class="rf-ventana"></div>
             </div>
+            <p id="nombre-animacion-especial" class="rf-texto rf-texto-chico">Sorteando…</p>
         </div>
 
-        <!-- Vista del ganador -->
-        <div id="sorteo-especial-ganador" class="hidden" style="padding: 20px 0;">
-            <h2 style="color: #FFD700; margin-bottom: 15px;">🎉 ¡Ganador!</h2>
-            <p id="ganador-nombre-especial" class="ganador-nombre" style="font-size: 1.75rem;"></p>
-            <p id="ganador-area-especial" class="ganador-area" style="font-size: 1.1rem;"></p>
-            <p class="ganador-premio" style="font-size: 1.1rem; color: #8ac9ff;">Premio Especial</p>
+        <div id="sorteo-especial-ganador" class="hidden rf-modal-centro">
+            <p class="rf-ganador-felicidades">¡Felicidades!</p>
+            <p id="ganador-nombre-especial" class="rf-ganador-nombre rf-ganador-nombre-chico"></p>
+            <p id="ganador-area-especial" class="rf-ganador-datos"></p>
+            <div class="rf-ganador-premio"><i class="bi bi-star-fill" aria-hidden="true"></i><div><strong>Premio especial</strong></div></div>
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+{{-- Modal: nuevo premio --}}
+<div class="modal fade rf-modal" id="modalNuevoPremio" tabindex="-1" aria-labelledby="modalNuevoPremioLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="form-nuevo-premio" novalidate>
+      <div class="modal-header">
+        <h2 id="modalNuevoPremioLabel" class="modal-title"><i class="bi bi-plus-circle-fill" aria-hidden="true"></i> Nuevo premio</h2>
+        <button type="button" class="rf-btn rf-btn-chico" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg" aria-hidden="true"></i><span>Cerrar</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="rf-texto rf-texto-chico rf-izq">Se agrega a la lista de premios y queda listo para rifarse.</p>
+        <label class="rf-campo">
+            <span>Nombre del premio</span>
+            <input type="text" id="np-nombre" maxlength="150" required autocomplete="off" placeholder="Ej. Televisor 50 pulgadas">
+        </label>
+        <div class="rf-vista-icono" id="np-vista" aria-live="polite">
+            <i class="bi bi-gift" id="np-vista-icono" aria-hidden="true"></i><span id="np-vista-texto">El icono se elige según el nombre</span>
+        </div>
+        <div class="rf-campos-fila">
+            <label class="rf-campo">
+                <span>Número</span>
+                <input type="text" id="np-numero" maxlength="5" autocomplete="off" inputmode="numeric">
+            </label>
+            <label class="rf-check">
+                <input type="checkbox" id="np-mayor"><span>Premio mayor</span>
+            </label>
+        </div>
+        <label class="rf-campo">
+            <span>Contraseña de administración</span>
+            <input type="password" id="np-clave" required autocomplete="current-password">
+        </label>
+        <p class="rf-aviso hidden" id="np-error" role="alert"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="rf-btn" data-bs-dismiss="modal"><i class="bi bi-x-lg" aria-hidden="true"></i><span>Cancelar</span></button>
+        <button type="submit" class="rf-btn rf-btn-oro" id="np-guardar"><i class="bi bi-check-lg" aria-hidden="true"></i><span>Agregar premio</span></button>
+      </div>
+    </form>
   </div>
 </div>
 

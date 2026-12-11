@@ -43,20 +43,10 @@
   </div>
 
     <nav class="inicio-barra" aria-label="Opciones">
-        <button type="button" class="inicio-barra-btn" id="sp-barra-inicio">
+        <button type="button" class="inicio-barra-btn" data-rifa-accion="inicio">
             <i class="bi bi-arrow-left" aria-hidden="true"></i><span>Inicio</span>
         </button>
-        <div class="inicio-barra-grupo">
-            <button type="button" class="inicio-barra-btn" id="sp-barra-ganadores">
-                <i class="bi bi-trophy" aria-hidden="true"></i><span>Ganadores</span>
-            </button>
-            <button type="button" class="inicio-barra-btn" id="sp-barra-especial">
-                <i class="bi bi-star" aria-hidden="true"></i><span>Sorteo especial</span>
-            </button>
-            <button type="button" class="inicio-barra-btn" id="sp-barra-pantalla">
-                <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><span>Pantalla completa</span>
-            </button>
-        </div>
+        @include('components.rifa-barra-grupo')
     </nav>
 
     {{-- Tablero con todos los números --}}

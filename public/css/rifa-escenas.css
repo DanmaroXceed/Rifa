@@ -1,0 +1,781 @@
+/* =========================================================
+   Escenas de la rifa: sorteo (carrete), ganador, final,
+   lista de ganadores, barra inferior y modales.
+   Tamaños con --rf-u (1 % del lado corto): igual en 4:3 y 16:9.
+   ========================================================= */
+body {
+    --rf-u: 1vmin;
+    --rf-oro: #f1cf5f;
+    --rf-oro2: #ffe28a;
+    --rf-tinta: #1b1504;
+    --rf-panel: rgba(15, 20, 35, 0.78);
+    --rf-barra-alto: max(64px, calc(var(--rf-u) * 10));
+}
+
+/* ---------- Barra inferior compartida ---------- */
+.rf-barra {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    display: none;
+    backdrop-filter: blur(4px);
+}
+
+body:not(.en-inicio):not(.en-selector) .rf-barra {
+    display: flex;
+}
+
+.rf-con-barra {
+    padding-bottom: calc(var(--rf-barra-alto) + 1rem) !important;
+}
+
+.inicio-barra-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    background: transparent;
+    color: white;
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+/* ---------- Botones ---------- */
+.rf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    min-height: max(44px, calc(var(--rf-u) * 6.4));
+    padding: 0.4em 1.2em;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    font-size: max(0.95rem, calc(var(--rf-u) * 2.3));
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.rf-btn:hover {
+    background: white;
+    color: #111;
+}
+
+.rf-btn:focus-visible {
+    outline: 3px solid var(--rf-oro);
+    outline-offset: 3px;
+}
+
+.rf-btn:disabled {
+    opacity: 0.45;
+    cursor: wait;
+}
+
+.rf-btn-oro {
+    background: var(--rf-oro);
+    border-color: var(--rf-oro);
+    color: var(--rf-tinta);
+    font-weight: 800;
+}
+
+.rf-btn-oro:hover {
+    background: var(--rf-oro2);
+    border-color: var(--rf-oro2);
+    color: var(--rf-tinta);
+    box-shadow: 0 0 26px rgba(241, 207, 95, 0.55);
+}
+
+.rf-btn-grande {
+    min-height: max(56px, calc(var(--rf-u) * 10));
+    padding: 0.3em 1.4em;
+    font-size: max(1.05rem, calc(var(--rf-u) * 3));
+}
+
+.rf-btn-xl {
+    min-height: max(56px, calc(var(--rf-u) * 10));
+    padding: 0.3em 1.5em;
+    font-size: max(1.2rem, calc(var(--rf-u) * 3.8));
+}
+
+.rf-btn-chico {
+    min-height: 40px;
+    padding: 0.3em 0.9em;
+    font-size: 0.95rem;
+}
+
+.rf-pantalla kbd,
+.rf-modal kbd {
+    font: inherit;
+    font-size: 0.8em;
+    padding: 0.05em 0.45em;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-bottom-width: 3px;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+}
+
+/* ---------- Pantallas ---------- */
+.rf-pantalla {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--rf-u) * 2.4);
+    padding: calc(var(--rf-u) * 8) calc(var(--rf-u) * 3) 1rem;
+    color: white;
+    text-align: center;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.rf-encabezado {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--rf-u) * 1.2);
+}
+
+.rf-evento {
+    margin: 0;
+    color: var(--rf-oro);
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-size: max(0.75rem, calc(var(--rf-u) * 1.9));
+}
+
+.rf-titulo {
+    margin: 0;
+    font-weight: 800;
+    line-height: 1.05;
+    font-size: max(2rem, calc(var(--rf-u) * 9));
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+.rf-titulo-chico {
+    font-size: max(1.6rem, calc(var(--rf-u) * 5.6));
+}
+
+.rf-texto {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: max(1rem, calc(var(--rf-u) * 2.6));
+}
+
+.rf-texto-chico {
+    font-size: max(0.85rem, calc(var(--rf-u) * 1.9));
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.rf-texto strong {
+    color: var(--rf-oro);
+}
+
+.rf-izq {
+    text-align: left;
+}
+
+.rf-atajo {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: max(0.75rem, calc(var(--rf-u) * 1.7));
+}
+
+.rf-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(var(--rf-u) * 2);
+}
+
+/* Premio que se está rifando */
+.rf-premio-activo {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3em 0.6em;
+    max-width: min(94vw, calc(var(--rf-u) * 130));
+    padding: 0.35em 1.2em;
+    border: 2px solid rgba(241, 207, 95, 0.6);
+    border-radius: 999px;
+    background: var(--rf-panel);
+    font-size: max(1.1rem, calc(var(--rf-u) * 3.6));
+}
+
+.rf-premio-activo i {
+    color: var(--rf-oro);
+    font-size: 1.2em;
+}
+
+.rf-premio-activo-num {
+    color: var(--rf-oro);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    font-size: 0.7em;
+}
+
+.rf-premio-activo strong {
+    font-weight: 800;
+}
+
+/* ---------- Carrete de nombres ---------- */
+.rf-escenario {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--rf-u) * 2.4);
+}
+
+.rf-sorteando {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: max(1rem, calc(var(--rf-u) * 2.4));
+}
+
+.rf-sorteando strong {
+    color: var(--rf-oro);
+}
+
+.rf-carrete {
+    --rf-fila: max(54px, calc(var(--rf-u) * 10.5));
+    --rf-filas: 5;
+    position: relative;
+    width: min(94vw, calc(var(--rf-u) * 130));
+    height: calc(var(--rf-fila) * var(--rf-filas));
+    overflow: hidden;
+    border-radius: 24px;
+    background: radial-gradient(ellipse at center, rgba(241, 207, 95, 0.1), transparent 70%), var(--rf-panel);
+    border: 2px solid rgba(241, 207, 95, 0.4);
+    box-shadow: 0 0 60px rgba(241, 207, 95, 0.12), inset 0 0 40px rgba(0, 0, 0, 0.6);
+    -webkit-mask-image: linear-gradient(transparent 0, black 22%, black 78%, transparent 100%);
+    mask-image: linear-gradient(transparent 0, black 22%, black 78%, transparent 100%);
+}
+
+.rf-carrete-chico {
+    --rf-fila: 56px;
+    --rf-filas: 3;
+    width: 100%;
+    margin-bottom: 0.75rem;
+}
+
+.rf-tira {
+    will-change: transform;
+}
+
+.rf-tira div {
+    height: var(--rf-fila);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1.2em;
+    color: rgba(255, 255, 255, 0.55);
+    font-weight: 700;
+    font-size: calc(var(--rf-fila) * 0.42);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rf-carrete-chico .rf-tira div {
+    font-size: 1.3rem;
+}
+
+/* Fila central (la que gana) */
+.rf-ventana {
+    position: absolute;
+    left: 1.5%;
+    right: 1.5%;
+    top: calc(var(--rf-fila) * (var(--rf-filas) - 1) / 2);
+    height: var(--rf-fila);
+    border: 3px solid var(--rf-oro);
+    border-radius: 16px;
+    background: rgba(241, 207, 95, 0.1);
+    box-shadow: 0 0 30px rgba(241, 207, 95, 0.35);
+    pointer-events: none;
+}
+
+.rf-tira div.rf-elegido {
+    color: var(--rf-oro2);
+    font-size: calc(var(--rf-fila) * 0.5);
+    text-shadow: 0 0 22px rgba(241, 207, 95, 0.75);
+    animation: rf-latido 0.6s ease 2;
+}
+
+@keyframes rf-latido {
+    50% { transform: scale(1.06); }
+}
+
+/* ---------- Recuadro del ganador ---------- */
+/* Con el ganador en pantalla el premio ya va dentro del recuadro */
+#ruleta-screen.con-ganador .rf-premio-activo {
+    display: none;
+}
+
+#ruleta-screen.con-ganador {
+    padding-top: calc(var(--rf-u) * 7);
+}
+
+.rf-ganador {
+    flex: 1;
+    min-height: 0;
+    width: min(94vw, calc(var(--rf-u) * 120));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--rf-u) * 1.3);
+    padding: calc(var(--rf-u) * 2.6) calc(var(--rf-u) * 4);
+    border-radius: 28px;
+    background: radial-gradient(ellipse at top, rgba(241, 207, 95, 0.22), transparent 62%), var(--rf-panel);
+    border: 3px solid var(--rf-oro);
+    box-shadow: 0 0 90px rgba(241, 207, 95, 0.3), 0 20px 50px rgba(0, 0, 0, 0.5);
+    animation: rf-entrada 0.6s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes rf-entrada {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: none; }
+}
+
+.rf-ganador-trofeo {
+    display: grid;
+    place-items: center;
+    width: max(60px, calc(var(--rf-u) * 11));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--rf-oro);
+    color: var(--rf-tinta);
+    font-size: max(1.8rem, calc(var(--rf-u) * 6));
+    box-shadow: 0 0 0 calc(var(--rf-u) * 1.2) rgba(241, 207, 95, 0.2), 0 0 50px rgba(241, 207, 95, 0.6);
+}
+
+.rf-ganador-felicidades {
+    margin: 0;
+    color: var(--rf-oro);
+    font-weight: 800;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-size: max(1rem, calc(var(--rf-u) * 2.8));
+}
+
+.rf-ganador-nombre {
+    margin: 0;
+    max-width: 24ch;
+    font-weight: 800;
+    line-height: 1.05;
+    font-size: max(1.8rem, calc(var(--rf-u) * 7));
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+    overflow-wrap: anywhere;
+}
+
+.rf-ganador-nombre-chico {
+    font-size: 2rem;
+}
+
+.rf-ganador-datos {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: max(0.95rem, calc(var(--rf-u) * 2.4));
+}
+
+.rf-ganador-emp {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.85em;
+}
+
+.rf-ganador-premio {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    margin: calc(var(--rf-u) * 0.4) 0 calc(var(--rf-u) * 0.8);
+    padding: 0.45em 1.3em;
+    border-radius: 18px;
+    background: rgba(241, 207, 95, 0.12);
+    border: 1px solid rgba(241, 207, 95, 0.5);
+    text-align: left;
+    font-size: max(1rem, calc(var(--rf-u) * 2.8));
+}
+
+.rf-ganador-premio i {
+    color: var(--rf-oro);
+    font-size: 1.6em;
+}
+
+.rf-ganador-premio small {
+    display: block;
+    color: var(--rf-oro);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: 0.6em;
+}
+
+.rf-ganador-premio strong {
+    font-weight: 800;
+}
+
+/* ---------- Fin de la rifa ---------- */
+.rf-fin {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--rf-u) * 2.2);
+}
+
+.rf-fin-trofeo {
+    width: max(80px, calc(var(--rf-u) * 18));
+    font-size: max(2.6rem, calc(var(--rf-u) * 10));
+}
+
+/* ---------- Lista de ganadores ---------- */
+#ganadores-screen {
+    height: 100vh;
+    height: 100dvh;
+}
+
+.rf-ganadores-lista {
+    flex: 1;
+    min-height: 0;
+    width: min(96vw, calc(var(--rf-u) * 150));
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(260px, calc(var(--rf-u) * 44)), 1fr));
+    align-content: start;
+    gap: calc(var(--rf-u) * 1.2);
+    overflow-y: auto;
+    padding: 0.25rem;
+}
+
+.rf-g {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    padding: 0.7em 0.9em;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-left: 4px solid var(--rf-oro);
+    background: var(--rf-panel);
+    text-align: left;
+    font-size: max(0.85rem, calc(var(--rf-u) * 1.9));
+}
+
+.rf-g-icono {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 2.6em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(241, 207, 95, 0.14);
+    color: var(--rf-oro);
+    font-size: 1.15em;
+}
+
+.rf-g-texto {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1em;
+}
+
+.rf-g-texto strong {
+    font-size: 1.12em;
+    line-height: 1.15;
+}
+
+.rf-g-premio {
+    color: var(--rf-oro);
+    font-weight: 600;
+}
+
+.rf-g-area {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.88em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rf-g.extra {
+    border-left-color: #8ac9ff;
+}
+
+.rf-g.extra .rf-g-premio {
+    color: #8ac9ff;
+}
+
+.rf-vacio {
+    grid-column: 1 / -1;
+    margin: 2rem 0;
+    color: rgba(255, 255, 255, 0.7);
+    text-align: center;
+    font-size: max(1rem, calc(var(--rf-u) * 2.4));
+}
+
+/* ---------- Confeti ---------- */
+.rf-confeti {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1070; /* encima de los modales de Bootstrap */
+    pointer-events: none;
+}
+
+/* ---------- Modales ---------- */
+.rf-modal .modal-content {
+    background: rgba(13, 18, 32, 0.98);
+    color: white;
+    border: 2px solid rgba(241, 207, 95, 0.5);
+    border-radius: 22px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.rf-modal .modal-header,
+.rf-modal .modal-footer {
+    border-color: rgba(255, 255, 255, 0.12);
+    padding: 1rem 1.4rem;
+}
+
+.rf-modal .modal-body {
+    padding: 1.2rem 1.4rem;
+}
+
+.rf-modal .modal-title {
+    margin: 0;
+    font-weight: 800;
+    font-size: 1.5rem;
+}
+
+.rf-modal .modal-title i {
+    color: var(--rf-oro);
+}
+
+.rf-modal .rf-btn {
+    font-size: 1rem;
+}
+
+.rf-modal .rf-btn-xl {
+    font-size: 1.4rem;
+    min-height: 64px;
+}
+
+.rf-modal-centro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0;
+}
+
+.rf-modal .rf-texto {
+    font-size: 1.1rem;
+}
+
+.rf-modal .rf-texto-chico {
+    font-size: 0.95rem;
+}
+
+.rf-modal .rf-ganador-datos,
+.rf-modal .rf-ganador-premio {
+    font-size: 1.1rem;
+}
+
+.rf-modal .rf-ganador-felicidades {
+    font-size: 1.1rem;
+}
+
+.rf-modal .rf-ganadores-lista {
+    width: 100%;
+    overflow: visible;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.6rem;
+}
+
+.rf-modal .rf-g {
+    font-size: 0.95rem;
+}
+
+/* Formulario de nuevo premio */
+.rf-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.rf-campo input {
+    min-height: 48px;
+    padding: 0.4em 0.8em;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    color: white;
+    font: inherit;
+    font-weight: 500;
+    font-size: 1.1rem;
+}
+
+.rf-campo input:focus {
+    outline: none;
+    border-color: var(--rf-oro);
+    box-shadow: 0 0 0 3px rgba(241, 207, 95, 0.3);
+}
+
+.rf-campos-fila {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.rf-campos-fila .rf-campo {
+    flex: 0 0 9rem;
+}
+
+.rf-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.rf-check input {
+    width: 1.4rem;
+    height: 1.4rem;
+    accent-color: var(--rf-oro);
+}
+
+.rf-vista-icono {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: -0.4rem 0 1rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.rf-vista-icono i {
+    color: var(--rf-oro);
+    font-size: 1.8rem;
+}
+
+.rf-aviso {
+    margin: 0;
+    padding: 0.7em 1em;
+    border: 2px solid #f0997b;
+    border-radius: 12px;
+    background: rgba(60, 20, 10, 0.75);
+}
+
+.rf-aviso.ok {
+    border-color: var(--rf-oro);
+    background: rgba(40, 32, 5, 0.75);
+}
+
+/* Aviso flotante breve (p. ej. "Se agregó el premio") */
+.rf-toast {
+    position: fixed;
+    left: 50%;
+    top: calc(var(--rf-u) * 3);
+    z-index: 2000;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    max-width: 92vw;
+    padding: 0.7em 1.3em;
+    border: 2px solid var(--rf-oro);
+    border-radius: 999px;
+    background: rgba(13, 18, 32, 0.96);
+    color: white;
+    font-weight: 600;
+    font-size: max(1rem, calc(var(--rf-u) * 2.2));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    animation: rf-toast 4s ease forwards;
+}
+
+.rf-toast i {
+    color: var(--rf-oro);
+}
+
+@keyframes rf-toast {
+    0% { opacity: 0; transform: translate(-50%, -12px); }
+    8%, 85% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -12px); }
+}
+
+/* ---------- Pantallas angostas o bajas ---------- */
+@media (max-width: 640px) {
+    /* La barra ocupa varias filas: va al final de la página en vez de flotar */
+    .rf-barra {
+        position: static;
+    }
+
+    .rf-con-barra {
+        padding-bottom: 1rem !important;
+    }
+
+    #ganadores-screen {
+        height: auto;
+        min-height: 100dvh;
+    }
+
+    .rf-evento {
+        letter-spacing: 0.15em;
+    }
+
+    .rf-carrete {
+        --rf-filas: 3;
+    }
+
+    .rf-tira div {
+        font-size: 1.2rem;
+    }
+
+    .rf-tira div.rf-elegido {
+        font-size: 1.35rem;
+    }
+
+    .rf-campos-fila {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .rf-campos-fila .rf-campo {
+        flex: none;
+    }
+}
+
+@media (max-height: 620px) {
+    .rf-pantalla {
+        padding-top: calc(var(--rf-u) * 5);
+    }
+
+    .rf-atajo {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rf-ganador,
+    .rf-tira div.rf-elegido,
+    .rf-toast {
+        animation: none;
+    }
+}
